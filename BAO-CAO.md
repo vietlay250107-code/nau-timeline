@@ -1,0 +1,19 @@
+# Nâng cấp NAU Timeline
+
+Nhánh eat/nang-cap-trai-nghiem, tạo từ main. Kiểm tra bằng trình duyệt qua HTTP ở 1440 px và 390 px.
+
+## Skill
+
+Đã đọc 117 tệp, mỗi đường dẫn một lần, theo thứ tự kiểm kê.
+
+codex-ppt, find-skills, skill-creator, computer-use, visualize, ads-manager-account-admin, ads-manager-actionable-review, ads-manager-ad-creation, ads-manager-business-agent-setup, ads-manager-delivery-recovery, ads-manager-entity-management, ads-manager-feed-setup, ads-manager-help, ads-manager-insights, ads-manager-onboarding, ads-manager-review, ads-manager-setup, ads-manager-start-agent, ads-manager-starter-campaign, draft-business-agent, canva-agent-guide, canva-autofill, canva-brand-check, canva-bulk-create, canva-cli, canva-create-flyer, canva-design-feedback, canva-edit-design, canva-implement-feedback, canva-instagram-post, canva-product-ad, canva-resize-for-social-media, canva-social-media-campaign, canva-thumbnail-maker, figma-3d-transforms, figma-code-connect, figma-code-workflows, figma-create-new-file, figma-design-to-code, figma-generate-design, figma-generate-diagram, figma-generate-library, figma-generative-plugins, figma-implement-motion, figma-shaders, figma-spec, figma-swiftui, figma-use, figma-use-figjam, figma-use-motion, figma-use-slides, figma-weave-workflows, google-docs, google-drive, google-drive-comments, google-sheets, google-slides, artifact-template-analytics-dashboard, artifact-template-business-review, artifact-template-design-report, artifact-template-experiment-analysis, artifact-template-financial-budget, artifact-template-investment-committee-memo, artifact-template-legal-memorandum, artifact-template-market-trends-report, artifact-template-minimal-letterhead, artifact-template-operating-calendar, artifact-template-operating-review, artifact-template-project-kickoff, artifact-template-project-tracker, artifact-template-sales-pipeline, artifact-template-simple-dark-mode, artifact-template-simple-light-mode, artifact-template-strategy-memorandum, artifact-template-system-design, artifact-template-team-alignment, artifact-template-three-statement-forecast, maintain-space, manage-schedules, organize-space, write-page, starter-workflow, create-plugin, prepare-plugin-submission, update-plugin, plugin-management, remotion-best-practices, remotion-captions, remotion-create, remotion-docs, remotion-interactivity, remotion-maps, remotion-markup, remotion-multimedia, remotion-render, remotion-saas, remotion-studio, remotion-upgrade, sites, sites-remix, visualize, create-pet, pets, update-pet, documents, pdf, Presentations, excel-live-control, Spreadsheets, template-creator, create-statusline, imagegen, openai-docs, review-agent, skill-creator, skill-installer, cyber-ppt
+
+Áp dụng: documents (giai đoạn 0, đối chiếu tài liệu), sites (giai đoạn 0–4 và 6, website cục bộ).
+
+## Đối chiếu tài liệu
+
+Bản 1.0 mô tả hành vi ở mục 4–7 nhưng không có bảng đánh số FR-01–FR-12. Phạm vi kiểm tra hồi quy gồm điều hướng, menu, danh sách ảnh, chi tiết và quay lại, ảnh nổi bật, dữ liệu liên hệ, tạo JPEG, chia sẻ và giảm chuyển động.
+
+## Giai đoạn 0 · Đạt
+
+8 ảnh PNG đầy trang lưu ngoài Git trong `%TEMP%/NAU-baseline-1440-4gnE7C` và `%TEMP%/NAU-baseline-390-b0keWP`. Trang chủ, mốc thời gian, chi tiết 0630-01 và giới thiệu đều có 0 lỗi console tại cả hai kích thước. Grep chú thích rỗng. Tệp đổi: `BAO-CAO.md`.
