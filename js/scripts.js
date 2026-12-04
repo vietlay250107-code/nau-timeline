@@ -352,18 +352,47 @@
     });
   }
 
-  function setupCardShare(form, requiredPhoto, setError) {
+  function showShareFallback(form, href, message) {
+    form.querySelector("#share-link").value = href;
+    form.querySelector("#share-fallback").hidden = false;
+    const status = form.querySelector("#share-status");
+    status.textContent = message;
+    status.hidden = false;
+  }
+
+  async function copyShareLink(form) {
+    const input = form.querySelector("#share-link");
+    const status = form.querySelector("#share-status");
+    try {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") throw new Error();
+      await navigator.clipboard.writeText(input.value);
+      status.textContent = "Đã sao chép liên kết.";
+    } catch {
+      input.focus();
+      input.select();
+      status.textContent = "Không thể tự sao chép. Hãy chọn và sao chép đường liên kết.";
+    }
+    status.hidden = false;
+  }
+
+  function setupCardShare(form, requiredPhoto) {
+    const fallback = form.querySelector("#share-fallback");
+    form.querySelector("#copy-share-link").addEventListener("click", () => copyShareLink(form));
     form.querySelector("#share-image").addEventListener("click", async () => {
-      setError("");
       const photo = requiredPhoto();
       if (!photo) return;
       const href = new URL(detailHref(`${photo.folder}-${photo.number}`), location.href).href;
-      try {
-        await navigator.clipboard.writeText(href);
-        window.alert("Đã sao chép liên kết");
-      } catch {
-        window.location.assign(href);
+      if (typeof navigator.share === "function" && matchMedia("(max-width: 767px)").matches) {
+        try {
+          await navigator.share({ title: "NAU Timeline", url: href });
+          return;
+        } catch {
+          showShareFallback(form, href, "Chia sẻ không hoàn tất. Bạn có thể sao chép liên kết bên dưới.");
+          return;
+        }
       }
+      showShareFallback(form, href, "Sao chép liên kết ảnh để chia sẻ.");
+      fallback.scrollIntoView({ block: "nearest" });
     });
   }
 
@@ -385,7 +414,7 @@
     form.addEventListener("change", () => setError(""));
     setupCardPreview(form, selectedPhoto, readCardOptions);
     setupCardDownload(form, requiredPhoto, readCardOptions, setError);
-    setupCardShare(form, requiredPhoto, setError);
+    setupCardShare(form, requiredPhoto);
   }
 
   function prefersReducedMotion() {
@@ -620,6 +649,13 @@
     image.height = height;
     image.alt = event.title;
     image.src = photo.src;
+    const dialogImage = document.querySelector("#dialog-image");
+    if (dialogImage) {
+      dialogImage.src = photo.src;
+      dialogImage.alt = event.title;
+      dialogImage.width = width;
+      dialogImage.height = height;
+    }
     image.closest(".detail-image-wrap").hidden = false;
     time.textContent = photo.time;
     time.hidden = false;
@@ -667,6 +703,7 @@
     };
 
     image.addEventListener("error", () => showDetailError("Không tải được ảnh."));
+    setupImageDialog(image.closest(".detail-image-wrap"));
     previous.addEventListener("click", () => changePhoto(-1));
     next.addEventListener("click", () => changePhoto(1));
     setupPhotoArrowKeys(changePhoto);
@@ -765,6 +802,57 @@
     });
   }
 
+  function setupImageDialog(openButton) {
+    const dialog = document.querySelector("#image-dialog");
+    const closeButton = document.querySelector("#close-image-dialog");
+    if (!dialog || !closeButton) return;
+    let previousOverflow = "";
+    openButton.addEventListener("click", () => {
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      dialog.showModal();
+    });
+    closeButton.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      document.body.style.overflow = previousOverflow;
+      openButton.focus();
+    });
+  }
+
+  function setupRandomPhoto() {
+    const button = document.querySelector("#random-photo");
+    if (!button) return;
+    const availableIds = Object.keys(eventData).filter((id) => id !== "1200-01");
+    button.addEventListener("click", () => {
+      const photoId = availableIds[Math.floor(Math.random() * availableIds.length)];
+      window.location.assign(detailHref(photoId));
+    });
+  }
+
+  function setupBackToTop() {
+    const button = document.createElement("button");
+    button.id = "back-to-top";
+    button.className = "back-to-top";
+    button.type = "button";
+    button.textContent = "↑";
+    button.setAttribute("aria-label", "Lên đầu trang");
+    button.hidden = true;
+    document.body.append(button);
+    document.body.tabIndex = -1;
+    const update = () => {
+      button.hidden = window.scrollY <= 600;
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    button.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      document.body.focus({ preventScroll: true });
+    });
+    update();
+  }
+
   function setupContact() {
     document.querySelectorAll(".site-footer [data-contact]").forEach((placeholder) => {
       const kind = placeholder.dataset.contact;
@@ -851,6 +939,8 @@
   setupFeatured();
   setupTimelineRail();
   setupContact();
+  setupRandomPhoto();
+  setupBackToTop();
   setupReveal();
   setupPageTransitions();
 }

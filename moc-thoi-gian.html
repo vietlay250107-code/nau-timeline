@@ -77,6 +77,14 @@
         <button class="button button-primary" id="save-image" type="button">Lưu ảnh</button>
         <button class="button button-outline" id="share-image" type="button">Chia sẻ</button>
       </div>
+      <div class="share-fallback" id="share-fallback" hidden>
+        <label class="field-label" for="share-link">Liên kết ảnh</label>
+        <div class="share-fallback__controls">
+          <input class="mockup-input" id="share-link" type="url" readonly>
+          <button class="button button-outline" id="copy-share-link" type="button">Sao chép</button>
+        </div>
+        <p id="share-status" role="status" hidden></p>
+      </div>
       <p class="save-error" id="save-error" role="alert" hidden></p>
     </form>
     <section class="timeline-search" aria-label="Tìm ảnh theo nội dung">
@@ -271,6 +279,7 @@
                   <span>TikTok</span>
                 </a>
               </div>
+              <a class="footer-feedback" href="mailto:vietlay20107@gmail.com?subject=G%C3%B3p%20%C3%BD%20NAU%20Timeline&amp;body=Xin%20ch%C3%A0o%2C%0A%0AG%C3%B3p%20%C3%BD%20c%E1%BB%A7a%20t%C3%B4i%3A%0A">Góp ý cho chúng tôi</a>
             </div>
           </section>
         </div>

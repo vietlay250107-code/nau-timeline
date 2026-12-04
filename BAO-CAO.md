@@ -29,3 +29,7 @@ Hai kích thước: trạng thái trống, cập nhật tên và ghi chú, Canva
 ## Giai đoạn 3 · Đạt
 
 Tìm kiếm kết hợp chip, chuẩn hóa dấu và chữ hoa, bộ đếm, trạng thái rỗng và xóa lọc đạt. Ảnh nổi bật dùng hạt giống theo ngày, chọn 6/17 ảnh và loại 1200-01. Ảnh danh sách tải lười với tỉ lệ 16:9; kích thước khung không đổi khi ảnh tải. Ở 1440 px và 390 px, kiểm tra tìm kiếm, tải lại cùng ngày và bốn trang có 0 lỗi console. Grep chú thích rỗng. Tệp đổi: `moc-thoi-gian.html`, `js/scripts.js`, `css/styles.css`, `BAO-CAO.md`.
+
+## Giai đoạn 4 · Đạt
+
+Chế độ sáng/tối hoạt động ở 1440 px và 390 px. Tỷ lệ tương phản đo được trong tối là 15,71:1 cho chữ chính, 10,21:1 chữ phụ, 8,99:1 liên kết, 8,16:1 nút và 7,76:1 chữ đỏ. Chia sẻ trên điện thoại gọi Web Share API; khi API hoặc sao chép lỗi, liên kết ở lại trong trang. Ảnh ngẫu nhiên chọn từ 17 ảnh. Trang 404, lên đầu trang, dialog với Esc/nút/nền và trả focus, mailto góp ý đạt. Thêm cấu hình `404-page` cho Workers; chưa phát hành lên Cloudflare. Console 0 tại cả hai kích thước, grep rỗng. Tệp đổi: `404.html`, `wrangler.jsonc`, `index.html`, `moc-thoi-gian.html`, `anh.html`, `nha-phat-trien.html`, `js/scripts.js`, `css/styles.css`, `BAO-CAO.md`.
