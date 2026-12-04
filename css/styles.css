@@ -673,7 +673,38 @@ textarea.mockup-input {
   align-items: start;
 }
 
-.timeline-gallery .time-group {
+.timeline-gallery .timeline-search {
+  width: min(720px, 100%);
+  margin-block: 24px;
+}
+
+.timeline-search__controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.timeline-search__controls input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#timeline-result-count,
+#timeline-empty-state {
+  margin: 10px 0 0;
+  color: var(--nau-muted);
+}
+
+#timeline-empty-state {
+  color: var(--nau-red);
+}
+
+.timeline-rail button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.time-group {
   grid-column: 1;
   scroll-margin-top: 118px;
 }
@@ -1222,6 +1253,11 @@ textarea.mockup-input {
   .developer-gallery h2,
   .university-intro h2 {
     font-size: 22px;
+  }
+
+  .timeline-search__controls {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .time-group {

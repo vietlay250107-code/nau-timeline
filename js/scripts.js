@@ -408,7 +408,7 @@
         if (currentTime) addCurrentTimeLabels(currentTime);
         previousTime = currentTime;
       }
-      timer = window.setTimeout(update, 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()));
+      timer = window.setTimeout(update, Math.max(1000, 60000 - (now.getSeconds() * 1000 + now.getMilliseconds())));
     };
     document.addEventListener("visibilitychange", update);
     window.addEventListener("pageshow", update);
@@ -422,6 +422,16 @@
       badge.textContent = "Bây giờ";
       target.append(badge);
     }
+  }
+
+  function setupLazyImages() {
+    document.querySelectorAll(".photo-card__media img, .developer-card__media img").forEach((image) => {
+      image.loading = "lazy";
+      image.decoding = "async";
+      const setLoaded = () => image.classList.add("loaded");
+      image.addEventListener("load", setLoaded, { once: true });
+      if (image.complete && image.naturalWidth) setLoaded();
+    });
   }
 
   function setupMobileMenu() {
@@ -470,11 +480,19 @@
     });
   }
 
-  function filterTimelinePhotos(cards, groups, time, selectedPhotoId) {
+  function normalizeSearchText(value) {
+    return value.toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function filterTimelinePhotos(cards, groups, time, selectedPhotoId, query) {
+    const normalizedQuery = normalizeSearchText(query);
     const visibleCards = cards.filter((card) => {
-      const matchesTime = !time || card.dataset.time === time;
-      const matchesPhoto = !selectedPhotoId || card.dataset.photoId === selectedPhotoId;
-      const visible = matchesTime && matchesPhoto;
+      const title = eventData[card.dataset.photoId]?.title || "";
+      const intro = eventData[card.dataset.photoId]?.intro || "";
+      const searchText = normalizeSearchText(title + " " + intro);
+      const visible = (!time || card.dataset.time === time)
+        && (!selectedPhotoId || card.dataset.photoId === selectedPhotoId)
+        && searchText.includes(normalizedQuery);
       card.parentElement.hidden = !visible;
       return visible;
     });
@@ -484,6 +502,16 @@
     return visibleCards;
   }
 
+  function setupTimelineSearch(searchInput, clearButton, selectTime, refresh) {
+    if (!searchInput || !clearButton) return;
+    searchInput.addEventListener("input", refresh);
+    clearButton.addEventListener("click", () => {
+      searchInput.value = "";
+      selectTime("");
+      searchInput.focus();
+    });
+  }
+
   function setupTimeline() {
     const form = document.querySelector(".creator-panel");
     if (!form) return;
@@ -491,11 +519,22 @@
     const photoSelect = form.querySelector("#photo-select");
     const cards = Array.from(document.querySelectorAll(".photo-card[data-time][data-photo-id]"));
     const groups = Array.from(document.querySelectorAll(".time-group"));
+    const searchInput = document.querySelector("#timeline-search");
+    const resultCount = document.querySelector("#timeline-result-count");
+    const emptyState = document.querySelector("#timeline-empty-state");
+    const clearButton = document.querySelector("#clear-timeline-filters");
     cards.forEach(populateTimelineCard);
     let selectedTime = "";
     const refresh = () => {
-      const visibleCards = filterTimelinePhotos(cards, groups, selectedTime, photoSelect.value);
+      const visibleCards = filterTimelinePhotos(cards, groups, selectedTime, photoSelect.value, searchInput?.value || "");
+      resultCount.textContent = "Tìm thấy " + visibleCards.length + " ảnh";
+      emptyState.hidden = visibleCards.length > 0;
+      clearButton.hidden = !searchInput.value && !selectedTime && !photoSelect.value;
       fadeSelectedPhotos(visibleCards);
+      document.querySelectorAll(".timeline-rail [data-rail-time]").forEach((button) => {
+        const hasResults = visibleCards.some((card) => card.dataset.time === button.dataset.railTime);
+        button.disabled = !hasResults;
+      });
     };
     const selectTime = (time) => {
       selectedTime = time;
@@ -509,6 +548,7 @@
       chip.addEventListener("click", () => selectTime(chip.dataset.filterTime));
     });
     photoSelect.addEventListener("change", refresh);
+    setupTimelineSearch(searchInput, clearButton, selectTime, refresh);
     selectTime("");
     setupCardCreator(form, () => getPhotoData(photoSelect.value));
   }
@@ -685,23 +725,40 @@
     observeTimelineGroups(groups, buttons);
   }
 
+  function createDailyRandom(seed) {
+    return () => {
+      seed += 0x6D2B79F5;
+      let value = seed;
+      value = Math.imul(value ^ value >>> 15, value | 1);
+      value ^= value + Math.imul(value ^ value >>> 7, value | 61);
+      return ((value ^ value >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function createDailyFeaturedIds() {
+    const today = new Date();
+    const seed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+    const random = createDailyRandom(seed);
+    const ids = Object.keys(eventData).filter((id) => id !== "1200-01");
+    for (let index = ids.length - 1; index > 0; index--) {
+      const swapIndex = Math.floor(random() * (index + 1));
+      [ids[index], ids[swapIndex]] = [ids[swapIndex], ids[index]];
+    }
+    return ids.slice(0, 6);
+  }
+
   function setupFeatured() {
     const cards = Array.from(document.querySelectorAll(".featured-card"));
     if (cards.length !== 6) return;
-
-    const ids = Object.keys(eventData).filter((id) => id !== "1200-01");
-    for (let i = ids.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [ids[i], ids[j]] = [ids[j], ids[i]];
-    }
-
-    ids.slice(0, 6).forEach((id, index) => {
+    createDailyFeaturedIds().forEach((id, index) => {
       const photo = getPhotoData(id);
       const image = cards[index].querySelector("img");
       const title = cards[index].querySelector(".featured-card__title");
       if (!photo || !image || !title) return;
 
       cards[index].href = detailHref(id);
+      image.loading = index < 3 ? "eager" : "lazy";
+      image.decoding = "async";
       image.src = photo.src;
       image.alt = eventData[id].title;
       title.textContent = eventData[id].title;
@@ -788,6 +845,7 @@
 
   setupMobileMenu();
   setupCurrentTimeLabels();
+  setupLazyImages();
   setupTimeline();
   setupDetail();
   setupFeatured();

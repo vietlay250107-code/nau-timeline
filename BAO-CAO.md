@@ -1,6 +1,6 @@
 # Nâng cấp NAU Timeline
 
-Nhánh eat/nang-cap-trai-nghiem, tạo từ main. Kiểm tra bằng trình duyệt qua HTTP ở 1440 px và 390 px.
+Nhánh `feat/nang-cap-trai-nghiem`, tạo từ main. Kiểm tra bằng trình duyệt qua HTTP ở 1440 px và 390 px.
 
 ## Skill
 
@@ -25,3 +25,7 @@ Hai kích thước: trạng thái trống, cập nhật tên và ghi chú, Canva
 ## Giai đoạn 2 · Đạt
 
 1440 và 390 px: chip 09:00 cho 3 ảnh, chọn tiếp một ảnh cho 1, Tất cả khôi phục 18. Thanh mốc nằm bên phải hoặc sát đáy, cập nhật `aria-current` khi cuộn và lọc. Không có nhãn lúc 05:59; lúc 15:45 cả chip và tiêu đề 15:30 có nhãn. Console 0, grep rỗng. Tệp đổi: `moc-thoi-gian.html`, `css/styles.css`, `js/scripts.js`, `BAO-CAO.md`.
+
+## Giai đoạn 3 · Đạt
+
+Tìm kiếm kết hợp chip, chuẩn hóa dấu và chữ hoa, bộ đếm, trạng thái rỗng và xóa lọc đạt. Ảnh nổi bật dùng hạt giống theo ngày, chọn 6/17 ảnh và loại 1200-01. Ảnh danh sách tải lười với tỉ lệ 16:9; kích thước khung không đổi khi ảnh tải. Ở 1440 px và 390 px, kiểm tra tìm kiếm, tải lại cùng ngày và bốn trang có 0 lỗi console. Grep chú thích rỗng. Tệp đổi: `moc-thoi-gian.html`, `js/scripts.js`, `css/styles.css`, `BAO-CAO.md`.

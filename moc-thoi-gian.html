@@ -79,6 +79,15 @@
       </div>
       <p class="save-error" id="save-error" role="alert" hidden></p>
     </form>
+    <section class="timeline-search" aria-label="Tìm ảnh theo nội dung">
+      <label class="field-label" for="timeline-search">Tìm kiếm ảnh</label>
+      <div class="timeline-search__controls">
+        <input class="mockup-input" id="timeline-search" type="search" autocomplete="off" placeholder="Nhập từ khóa">
+        <button class="button button-outline" id="clear-timeline-filters" type="button" hidden>Xóa lọc</button>
+      </div>
+      <p id="timeline-result-count" role="status" aria-live="polite">Tìm thấy 18 ảnh</p>
+      <p id="timeline-empty-state" role="status" hidden>Không tìm thấy ảnh phù hợp. Hãy xóa lọc để xem lại tất cả ảnh.</p>
+    </section>
     <div class="timeline-gallery">
       <nav class="timeline-rail" aria-label="Đi tới mốc thời gian">
         <button type="button" data-rail-time="0630" aria-current="location">06:30</button>
