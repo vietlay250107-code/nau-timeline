@@ -10,15 +10,30 @@
   <script src="./js/scripts.js" defer></script>
 </head>
 <body class="site-page">
+  <header class="site-header">
+    <nav class="site-container site-nav" aria-label="Điều hướng chính">
+      <a class="brand" href="./index.html">
+        <img src="./assets/logo/nau-logo.png" alt="NAU">
+        <span class="brand-name">Trang chủ</span>
+      </a>
+    </nav>
+  </header>
   <main class="site-container page-main detail-main">
-    <a class="button button-primary back-link" href="moc-thoi-gian.html" aria-label="Quay lại trang trước">Quay lại</a>
+    <div class="detail-controls">
+      <a class="button button-primary back-link" href="moc-thoi-gian.html" aria-label="Quay lại trang trước">Quay lại</a>
+      <nav class="detail-pagination" aria-label="Duyệt ảnh theo thời gian">
+        <button type="button" class="button button-outline" id="previous-photo" hidden>Ảnh trước</button>
+        <button type="button" class="button button-outline" id="next-photo" hidden>Ảnh sau</button>
+      </nav>
+    </div>
     <div class="detail-layout">
       <div class="detail-image-wrap" hidden>
-        <img id="detail-image" alt="">
+        <img id="detail-image" alt="" draggable="false">
       </div>
       <section class="detail-copy full-width-copy">
         <p id="detail-time" class="detail-time-label" hidden></p>
-        <h1 id="detail-title">Không thể tải thông tin ảnh.</h1>
+        <h1 id="detail-title" aria-live="polite">Chi tiết ảnh</h1>
+        <p id="detail-error" role="alert" hidden></p>
         <p id="detail-intro" hidden></p>
       </section>
     </div>

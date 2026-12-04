@@ -67,6 +67,11 @@
           <textarea class="mockup-input" id="visitor-note" maxlength="300" placeholder="Nhập ghi chú"></textarea>
         </div>
       </div>
+      <figure class="card-preview-frame">
+        <figcaption>Xem trước thẻ</figcaption>
+        <canvas id="card-preview" width="360" role="img" aria-label="Bản xem trước thẻ timeline" hidden></canvas>
+        <p id="preview-status" role="status">Chọn mốc giờ và ảnh để xem trước</p>
+      </figure>
       <div class="form-actions">
         <button class="button button-primary" id="save-image" type="button">Lưu ảnh</button>
         <button class="button button-outline" id="share-image" type="button">Chia sẻ</button>

@@ -61,6 +61,15 @@ textarea {
   font: inherit;
 }
 
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--nau-blue);
+  outline-offset: 3px;
+}
+
+.site-page [hidden] {
+  display: none !important;
+}
+
 .site-container {
   width: min(1140px, calc(100% - 60px));
   margin-inline: auto;
@@ -96,6 +105,10 @@ textarea {
   min-width: 0;
   color: var(--nau-blue);
   text-decoration: none;
+}
+
+.brand {
+  min-height: 44px;
 }
 
 .brand img {
@@ -452,6 +465,32 @@ p {
   background: var(--nau-soft);
 }
 
+.card-preview-frame {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 16px;
+  border: var(--nau-border);
+  border-radius: var(--nau-radius);
+  color: var(--nau-ink);
+}
+
+.card-preview-frame figcaption {
+  justify-self: start;
+  font-weight: 700;
+}
+
+.card-preview-frame canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+.card-preview-frame p {
+  margin: 12px 0;
+  text-align: center;
+}
+
 .creator-panel__header {
   display: flex;
   align-items: center;
@@ -539,7 +578,8 @@ textarea.mockup-input {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 42px;
+  min-height: 44px;
+  min-width: 44px;
   padding: 9px 17px;
   border: 1px solid var(--nau-blue);
   border-radius: var(--nau-radius);
@@ -816,6 +856,22 @@ textarea.mockup-input {
     max-width: 360px;
     margin-inline: auto;
   }
+}
+
+.detail-controls,
+.detail-pagination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.detail-controls {
+  justify-content: space-between;
+}
+
+.detail-image-wrap {
+  touch-action: pan-y pinch-zoom;
 }
 
 .detail-main {

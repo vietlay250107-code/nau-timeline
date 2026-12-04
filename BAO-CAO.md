@@ -17,3 +17,7 @@ Bản 1.0 mô tả hành vi ở mục 4–7 nhưng không có bảng đánh số
 ## Giai đoạn 0 · Đạt
 
 8 ảnh PNG đầy trang lưu ngoài Git trong `%TEMP%/NAU-baseline-1440-4gnE7C` và `%TEMP%/NAU-baseline-390-b0keWP`. Trang chủ, mốc thời gian, chi tiết 0630-01 và giới thiệu đều có 0 lỗi console tại cả hai kích thước. Grep chú thích rỗng. Tệp đổi: `BAO-CAO.md`.
+
+## Giai đoạn 1 · Đạt
+
+Hai kích thước: trạng thái trống, cập nhật tên và ghi chú, Canvas 360 px, tải JPEG đúng tên, điều hướng bằng phím và giới hạn đầu/cuối đạt. Vuốt thật qua sự kiện cảm ứng trên Chrome 390 px đổi đúng ảnh. Bốn trang có 0 lỗi console trong lượt kiểm tra lại; grep rỗng. Tệp đổi: `anh.html`, `moc-thoi-gian.html`, `js/scripts.js`, `css/styles.css`, `BAO-CAO.md`.
