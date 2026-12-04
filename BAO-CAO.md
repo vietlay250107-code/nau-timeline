@@ -33,3 +33,7 @@ Tìm kiếm kết hợp chip, chuẩn hóa dấu và chữ hoa, bộ đếm, tr�
 ## Giai đoạn 4 · Đạt
 
 Chế độ sáng/tối hoạt động ở 1440 px và 390 px. Tỷ lệ tương phản đo được trong tối là 15,71:1 cho chữ chính, 10,21:1 chữ phụ, 8,99:1 liên kết, 8,16:1 nút và 7,76:1 chữ đỏ. Chia sẻ trên điện thoại gọi Web Share API; khi API hoặc sao chép lỗi, liên kết ở lại trong trang. Ảnh ngẫu nhiên chọn từ 17 ảnh. Trang 404, lên đầu trang, dialog với Esc/nút/nền và trả focus, mailto góp ý đạt. Thêm cấu hình `404-page` cho Workers; chưa phát hành lên Cloudflare. Console 0 tại cả hai kích thước, grep rỗng. Tệp đổi: `404.html`, `wrangler.jsonc`, `index.html`, `moc-thoi-gian.html`, `anh.html`, `nha-phat-trien.html`, `js/scripts.js`, `css/styles.css`, `BAO-CAO.md`.
+
+## Giai đoạn 5 · Bỏ qua
+
+Bỏ qua giai đoạn 5: chưa được phép localStorage. Mục 1.3 cấm lưu trữ trình duyệt, mục 5 ghi dữ liệu người dùng chỉ nằm trong bộ nhớ trang. Tệp đổi: `BAO-CAO.md`.
