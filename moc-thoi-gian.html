@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="./assets/logo/nau-logo.png">
   <link rel="stylesheet" href="./assets/vendor/bootstrap-5.3/bootstrap.min.css">
   <link rel="stylesheet" href="./css/styles.css">
-  <script src="./js/scripts.js" defer></script>
+  <script type="module" src="./js/scripts.js"></script>
 </head>
 <body class="site-page">
   <header class="site-header">
@@ -43,6 +43,7 @@
       <fieldset class="time-filter">
         <legend class="field-label">Chọn mốc thời gian</legend>
         <div class="time-filter-options">
+          <span class="time-chip-indicator" aria-hidden="true"></span>
           <button class="time-chip" type="button" data-filter-time="" aria-pressed="true">Tất cả</button>
           <button class="time-chip" type="button" data-filter-time="0630" aria-pressed="false">06:30</button>
           <button class="time-chip" type="button" data-filter-time="0900" aria-pressed="false">09:00</button>
@@ -98,6 +99,7 @@
     </section>
     <div class="timeline-gallery">
       <nav class="timeline-rail" aria-label="Đi tới mốc thời gian">
+        <span class="timeline-rail__indicator" aria-hidden="true"></span>
         <button type="button" data-rail-time="0630" aria-current="location">06:30</button>
         <button type="button" data-rail-time="0900">09:00</button>
         <button type="button" data-rail-time="1200">12:00</button>

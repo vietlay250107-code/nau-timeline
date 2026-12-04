@@ -37,3 +37,11 @@ Chế độ sáng/tối hoạt động ở 1440 px và 390 px. Tỷ lệ tương
 ## Giai đoạn 5 · Bỏ qua
 
 Bỏ qua giai đoạn 5: chưa được phép localStorage. Mục 1.3 cấm lưu trữ trình duyệt, mục 5 ghi dữ liệu người dùng chỉ nằm trong bộ nhớ trang. Tệp đổi: `BAO-CAO.md`.
+
+## Giai đoạn 6 · Đạt
+
+Thêm module motion ES, token thời lượng/đường cong và hiệu ứng có thể hủy, thay thế; giảm chuyển động cập nhật trực tiếp, tab ẩn và phần tử bị gỡ không tiếp tục chạy. Kiểm tra nhấn 90 ms, giới hạn 420 ms, dialog, chip, trục thời gian, ảnh, toast, vào/rời trang và pageshow.
+
+1440 px và 390 px: năm trang không tràn ngang, không lỗi console; hồi quy tìm kiếm, lọc, ảnh nổi bật/ngẫu nhiên, phím và vuốt ảnh, chia sẻ, quay lại và dialog đạt. Vùng bấm đạt tối thiểu 44 px. Đo khi cuộn tải ảnh không có layout shift mới; grep chú thích rỗng.
+
+Tệp đổi: `404.html`, `anh.html`, `css/styles.css`, `index.html`, `js/motion.js`, `js/scripts.js`, `moc-thoi-gian.html`, `nha-phat-trien.html`, `BAO-CAO.md`.

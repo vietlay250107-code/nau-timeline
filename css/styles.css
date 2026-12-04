@@ -29,6 +29,12 @@
   --nau-button-blue: #003fa6;
   --nau-button-hover: #00317f;
   --nau-focus: #003fa6;
+  --motion-instant: 90ms;
+  --motion-quick: 160ms;
+  --motion-standard: 260ms;
+  --motion-emphasis: 420ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --nau-radius: 12px;
   --nau-border: 1px solid var(--nau-line);
   --khung-vien-day: 2px;
@@ -69,13 +75,6 @@ body.site-page {
   color: var(--nau-ink);
   background: var(--nau-page);
   font-family: "Noto Sans", sans-serif;
-  animation: page-enter 0.35s ease-out;
-  transition: opacity 0.25s ease;
-}
-
-body.site-page.page-leaving {
-  opacity: 0;
-  animation: none;
 }
 
 button,
@@ -167,7 +166,6 @@ textarea {
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
-  transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
 
 .desktop-menu a {
@@ -191,10 +189,6 @@ textarea {
   color: var(--nau-blue);
 }
 
-.desktop-menu a:active,
-.mobile-menu-panel a:active {
-  transform: translateY(2px);
-}
 
 .mobile-menu {
   display: none;
@@ -213,7 +207,6 @@ textarea {
   background: var(--nau-surface);
   color: var(--nau-blue);
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .mobile-menu-toggle:hover {
@@ -221,9 +214,6 @@ textarea {
   background: var(--nau-soft);
 }
 
-.mobile-menu-toggle:active {
-  transform: translateY(2px);
-}
 
 .hamburger {
   position: relative;
@@ -240,7 +230,7 @@ textarea {
   height: 2px;
   border-radius: 2px;
   background: var(--nau-blue);
-  transition: transform 0.25s ease, opacity 0.25s ease;
+  transition: transform var(--motion-quick) var(--ease-standard), opacity var(--motion-quick) var(--ease-standard);
 }
 
 .hamburger span:nth-child(1) {
@@ -288,7 +278,7 @@ textarea {
   opacity: 0;
   transform: translateY(-12px);
   pointer-events: none;
-  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+  transition: opacity var(--motion-quick) var(--ease-standard), transform var(--motion-quick) var(--ease-standard), visibility 0s linear var(--motion-quick);
 }
 
 .mobile-menu.is-open .mobile-menu-panel {
@@ -410,23 +400,17 @@ p {
   color: var(--nau-blue);
   text-decoration: none;
   overflow-wrap: anywhere;
-  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .footer-link:hover {
   border-color: var(--nau-line);
   color: var(--nau-red);
   background: var(--nau-soft);
-  transform: translateY(-2px);
 }
 
-.footer-link:active {
-  transform: translateY(1px);
-}
 
 .footer-placeholder,
-.footer-placeholder:hover,
-.footer-placeholder:active {
+.footer-placeholder:hover {
   border-color: transparent;
   color: var(--nau-muted);
   background: transparent;
@@ -499,13 +483,27 @@ p {
 }
 
 .time-filter-options {
+  position: relative;
   display: flex;
   gap: 6px;
   overflow-x: auto;
   padding: 4px;
 }
 
+.time-chip-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 24px;
+  background: var(--nau-button-blue);
+  opacity: 0;
+  pointer-events: none;
+}
+
 .time-chip {
+  position: relative;
+  z-index: 1;
   flex: 0 0 auto;
   min-width: 44px;
   min-height: 44px;
@@ -513,14 +511,19 @@ p {
   border: var(--nau-border);
   border-radius: 24px;
   color: var(--nau-ink);
-  background: var(--nau-soft);
+  background: transparent;
   font-weight: 600;
 }
 
 .time-chip[aria-pressed="true"] {
   border-color: var(--nau-blue);
   color: #fff;
-  background: var(--nau-blue);
+  background: var(--nau-button-blue);
+}
+
+.motion-enabled .time-chip[aria-pressed="true"] {
+  border-color: transparent;
+  background: transparent;
 }
 
 .device-time-note {
@@ -609,16 +612,12 @@ p {
   background: var(--nau-surface);
   font-family: "Noto Sans", sans-serif;
   font-size: 14px;
-  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
 
 .mockup-input:not(:disabled):hover {
   border-color: var(--nau-blue);
 }
 
-.mockup-input:not(:disabled):active {
-  transform: translateY(2px);
-}
 
 .mockup-input::placeholder {
   color: var(--nau-muted);
@@ -653,7 +652,7 @@ textarea.mockup-input {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  min-height: 45px;
   min-width: 44px;
   padding: 9px 17px;
   border: 1px solid var(--nau-blue);
@@ -663,12 +662,8 @@ textarea.mockup-input {
   line-height: 1.3;
   text-decoration: none;
   cursor: pointer;
-  transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
 
-.button:active {
-  transform: translateY(2px);
-}
 
 .button-primary {
   color: #fff;
@@ -749,8 +744,20 @@ textarea.mockup-input {
   background: var(--nau-soft);
 }
 
+.timeline-rail__indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 8px;
+  background: var(--nau-button-blue);
+  opacity: 0;
+  pointer-events: none;
+}
+
 .timeline-rail button {
   position: relative;
+  z-index: 1;
   min-width: 44px;
   min-height: 44px;
   padding: 6px 12px;
@@ -765,7 +772,12 @@ textarea.mockup-input {
 
 .timeline-rail button[aria-current] {
   color: white;
-  background: var(--nau-blue);
+  background: var(--nau-button-blue);
+}
+
+.motion-enabled .timeline-rail button[aria-current] {
+  border-color: transparent;
+  background: transparent;
 }
 
 @media (max-width: 767.98px) {
@@ -823,7 +835,7 @@ textarea.mockup-input {
   border: var(--nau-border);
   border-radius: var(--nau-radius);
   background: var(--nau-surface);
-  transition: transform 0.25s ease;
+  transition: transform var(--motion-quick) var(--ease-standard);
 }
 
 .timeline-main a.photo-card,
@@ -840,9 +852,6 @@ textarea.mockup-input {
   outline-offset: 3px;
 }
 
-.timeline-main a.photo-card:active {
-  transform: translateY(1px);
-}
 
 .photo-card__media {
   width: 100%;
@@ -861,6 +870,14 @@ textarea.mockup-input {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.motion-enabled .photo-card__media img:not(.loaded) {
+  opacity: 0;
+}
+
+.photo-card__media img.loaded {
+  opacity: 1;
 }
 
 .photo-card__event {
@@ -1077,7 +1094,7 @@ textarea.mockup-input {
   border: var(--nau-border);
   border-radius: var(--nau-radius);
   background: var(--nau-soft);
-  transition: transform 0.25s ease;
+  transition: transform var(--motion-quick) var(--ease-standard);
 }
 
 .detail-image-wrap img {
@@ -1097,7 +1114,7 @@ textarea.mockup-input {
   box-shadow: 0 12px 24px rgb(23 36 53 / 14%);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.25s ease;
+  transition: opacity var(--motion-standard) var(--ease-standard);
   content: "";
 }
 
@@ -1111,6 +1128,16 @@ textarea.mockup-input {
   .detail-image-wrap:hover::after {
     opacity: 1;
   }
+}
+
+.photo-card:focus-visible,
+.detail-image-wrap:focus-visible {
+  transform: translateY(-4px);
+}
+
+.photo-card:focus-visible::after,
+.detail-image-wrap:focus-visible::after {
+  opacity: 1;
 }
 
 .detail-copy {
@@ -1161,46 +1188,6 @@ textarea.mockup-input {
 .detail-image-wrap[hidden],
 .detail-copy [hidden] {
   display: none;
-}
-
-@keyframes page-enter {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes reveal-up {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes selection-fade {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-.reveal-once {
-  animation: reveal-up 0.4s ease-out;
-}
-
-.selection-fade {
-  animation: selection-fade 0.3s ease-out;
 }
 
 @media (max-width: 991.98px) {
@@ -1312,20 +1299,11 @@ textarea.mockup-input {
     transition: none !important;
   }
 
-  body.site-page.page-leaving {
-    opacity: 1;
-  }
-
   .photo-card:hover,
-  .timeline-main a.photo-card:active,
+  .photo-card:focus-visible,
   .detail-image-wrap:hover,
-  .button:active,
-  .mobile-menu-toggle:active,
-  .desktop-menu a:active,
-  .mobile-menu-panel a:active,
-  .mockup-input:not(:disabled):active,
-  .footer-link:hover,
-  .footer-link:active {
+  .detail-image-wrap:focus-visible,
+  .footer-link:hover {
     transform: none;
   }
 
@@ -1438,8 +1416,6 @@ textarea.mockup-input {
 @media (prefers-color-scheme: dark) {
   .button-primary,
   .button-outline:hover,
-  .time-chip[aria-pressed="true"],
-  .timeline-rail button[aria-current],
   .back-to-top {
     border-color: var(--nau-button-blue);
     color: #fff;

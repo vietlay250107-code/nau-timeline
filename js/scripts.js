@@ -1,4 +1,20 @@
-"use strict";
+import {
+  animateChipSelection,
+  animateDialogClose,
+  animateDialogOpen,
+  animateElement,
+  animateImageReveal,
+  animatePageEnter,
+  animatePageLeave,
+  animateTimelineIndicator,
+  animateToast,
+  isReducedMotionPreferred,
+  pressFeedback,
+  readMotionToken,
+  revealOnScroll
+} from "./motion.js";
+
+document.documentElement.classList.add("motion-enabled");
 
 {
   const eventData = Object.freeze({
@@ -358,6 +374,7 @@
     const status = form.querySelector("#share-status");
     status.textContent = message;
     status.hidden = false;
+    animateToast(status, true);
   }
 
   async function copyShareLink(form) {
@@ -373,6 +390,7 @@
       status.textContent = "Không thể tự sao chép. Hãy chọn và sao chép đường liên kết.";
     }
     status.hidden = false;
+    animateToast(status, true);
   }
 
   function setupCardShare(form, requiredPhoto) {
@@ -417,10 +435,6 @@
     setupCardShare(form, requiredPhoto);
   }
 
-  function prefersReducedMotion() {
-    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  }
-
   function setupCurrentTimeLabels() {
     const chips = Array.from(document.querySelectorAll("[data-filter-time]")).filter((chip) => chip.dataset.filterTime);
     if (!chips.length) return;
@@ -457,7 +471,7 @@
     document.querySelectorAll(".photo-card__media img, .developer-card__media img").forEach((image) => {
       image.loading = "lazy";
       image.decoding = "async";
-      const setLoaded = () => image.classList.add("loaded");
+      const setLoaded = () => animateImageReveal(image);
       image.addEventListener("load", setLoaded, { once: true });
       if (image.complete && image.naturalWidth) setLoaded();
     });
@@ -493,11 +507,14 @@
   }
 
   function fadeSelectedPhotos(visibleCards) {
-    if (prefersReducedMotion()) return;
-    const images = visibleCards.map((card) => card.querySelector("img"));
-    images.forEach((image) => image.classList.remove("selection-fade"));
-    void document.body.offsetWidth;
-    images.forEach((image) => image.classList.add("selection-fade"));
+    for (const card of visibleCards) {
+      const image = card.querySelector("img");
+      if (!image.classList.contains("loaded")) continue;
+      animateElement(image, [
+        { opacity: 0.72 },
+        { opacity: 1 }
+      ], { duration: readMotionToken("--motion-quick") });
+    }
   }
 
   function updatePhotoOptions(photoSelect, time, cards) {
@@ -545,6 +562,7 @@
     const form = document.querySelector(".creator-panel");
     if (!form) return;
     const chips = Array.from(form.querySelectorAll("[data-filter-time]"));
+    const chipIndicator = form.querySelector(".time-chip-indicator");
     const photoSelect = form.querySelector("#photo-select");
     const cards = Array.from(document.querySelectorAll(".photo-card[data-time][data-photo-id]"));
     const groups = Array.from(document.querySelectorAll(".time-group"));
@@ -570,6 +588,7 @@
       chips.forEach((chip) => {
         chip.setAttribute("aria-pressed", String(chip.dataset.filterTime === time));
       });
+      animateChipSelection(chipIndicator, chips.find((chip) => chip.dataset.filterTime === time));
       updatePhotoOptions(photoSelect, time, cards);
       photoSelect.dispatchEvent(new Event("change", { bubbles: true }));
     };
@@ -596,7 +615,12 @@
       if (previousPage.origin !== location.origin || previousPage.pathname === location.pathname) return;
 
       event.preventDefault();
-      history.back();
+      const animation = animatePageLeave();
+      if (!animation) {
+        history.back();
+        return;
+      }
+      animation.finished.then(() => history.back()).catch(() => {});
     });
   }
 
@@ -712,13 +736,11 @@
   }
 
   function setRailPosition(buttons, selectedTime) {
-    buttons.forEach((button) => {
-      if (button.dataset.railTime === selectedTime) {
-        button.setAttribute("aria-current", "location");
-      } else {
-        button.removeAttribute("aria-current");
-      }
-    });
+    const selectedMarker = buttons.find((button) => button.dataset.railTime === selectedTime);
+    buttons.forEach((button) => button.removeAttribute("aria-current"));
+    if (!selectedMarker) return;
+    selectedMarker.setAttribute("aria-current", "location");
+    animateTimelineIndicator(selectedMarker.parentElement.querySelector(".timeline-rail__indicator"), selectedMarker);
   }
 
   function observeTimelineGroups(groups, buttons) {
@@ -754,7 +776,7 @@
         if (group.hidden || document.querySelector("#photo-select").value) {
           document.querySelector(`[data-filter-time="${time}"]`).click();
         }
-        const behavior = prefersReducedMotion() ? "instant" : "smooth";
+        const behavior = isReducedMotionPreferred() ? "auto" : "smooth";
         group.scrollIntoView({ behavior, block: "start" });
         setRailPosition(buttons, time);
       });
@@ -810,13 +832,23 @@
     openButton.addEventListener("click", () => {
       previousOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
+      dialog.style.removeProperty("opacity");
+      dialog.style.removeProperty("transform");
       dialog.showModal();
+      animateDialogOpen(dialog);
     });
-    closeButton.addEventListener("click", () => dialog.close());
+    const closeDialog = () => animateDialogClose(dialog);
+    closeButton.addEventListener("click", closeDialog);
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closeDialog();
+    });
     dialog.addEventListener("click", (event) => {
-      if (event.target === dialog) dialog.close();
+      if (event.target === dialog) closeDialog();
     });
     dialog.addEventListener("close", () => {
+      dialog.style.removeProperty("opacity");
+      dialog.style.removeProperty("transform");
       document.body.style.overflow = previousOverflow;
       openButton.focus();
     });
@@ -847,7 +879,7 @@
     };
     window.addEventListener("scroll", update, { passive: true });
     button.addEventListener("click", () => {
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      window.scrollTo({ top: 0, behavior: isReducedMotionPreferred() ? "auto" : "smooth" });
       document.body.focus({ preventScroll: true });
     });
     update();
@@ -888,59 +920,64 @@
   }
 
   function setupReveal() {
-    if (prefersReducedMotion() || !("IntersectionObserver" in window)) return;
-
-    const observer = new IntersectionObserver((entries, currentObserver) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("reveal-once");
-        currentObserver.unobserve(entry.target);
-      });
-    }, { threshold: 0.1 });
-
-    document.querySelectorAll(".content-panel, .creator-panel, .time-group h2, .photo-card, .detail-image-wrap, .detail-copy, .reveal-target").forEach((element) => {
-      observer.observe(element);
-    });
+    const elements = document.querySelectorAll(".content-panel, .creator-panel, .time-group h2, .photo-card, .detail-image-wrap, .detail-copy, .reveal-target");
+    revealOnScroll(elements);
   }
 
   function setupPageTransitions() {
+    let navigationVersion = 0;
     window.addEventListener("pageshow", (event) => {
       if (!event.persisted) return;
       document.body.style.animation = "none";
       document.body.style.transition = "none";
       document.body.classList.remove("page-leaving");
       void document.body.offsetWidth;
+      document.body.style.removeProperty("animation");
       document.body.style.removeProperty("transition");
+      document.body.style.removeProperty("opacity");
+      document.body.style.removeProperty("transform");
+      animatePageEnter();
     });
 
     document.addEventListener("click", (event) => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || prefersReducedMotion()) return;
-
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || isReducedMotionPreferred()) return;
       const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
       if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
-      if (link.matches(".back-link")) return;
-
       const destination = new URL(link.href, window.location.href);
       if (destination.protocol !== window.location.protocol || destination.origin !== window.location.origin) return;
       if (destination.href === window.location.href) return;
       if (destination.pathname === window.location.pathname && destination.search === window.location.search && destination.hash) return;
-
       event.preventDefault();
+      navigationVersion += 1;
+      const currentVersion = navigationVersion;
       document.body.classList.add("page-leaving");
-      window.setTimeout(() => window.location.assign(destination.href), 250);
+      const animation = animatePageLeave();
+      if (!animation) {
+        window.location.assign(destination.href);
+        return;
+      }
+      animation.finished.then(() => {
+        if (currentVersion === navigationVersion) window.location.assign(destination.href);
+      }).catch(() => {});
     });
+  }
+
+  function setupPressFeedback() {
+    document.querySelectorAll("button, a").forEach(pressFeedback);
   }
 
   setupMobileMenu();
   setupCurrentTimeLabels();
-  setupLazyImages();
   setupTimeline();
   setupDetail();
   setupFeatured();
+  setupLazyImages();
   setupTimelineRail();
   setupContact();
   setupRandomPhoto();
   setupBackToTop();
   setupReveal();
   setupPageTransitions();
+  setupPressFeedback();
+  animatePageEnter();
 }
