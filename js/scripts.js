@@ -392,6 +392,38 @@
     return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
 
+  function setupCurrentTimeLabels() {
+    const chips = Array.from(document.querySelectorAll("[data-filter-time]")).filter((chip) => chip.dataset.filterTime);
+    if (!chips.length) return;
+    let previousTime;
+    let timer;
+    const update = () => {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      const now = new Date();
+      const clock = String(now.getHours()).padStart(2, "0") + String(now.getMinutes()).padStart(2, "0");
+      const currentTime = chips.filter((chip) => chip.dataset.filterTime <= clock).at(-1)?.dataset.filterTime;
+      if (currentTime !== previousTime) {
+        document.querySelectorAll(".current-time-label").forEach((badge) => badge.remove());
+        if (currentTime) addCurrentTimeLabels(currentTime);
+        previousTime = currentTime;
+      }
+      timer = window.setTimeout(update, 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()));
+    };
+    document.addEventListener("visibilitychange", update);
+    window.addEventListener("pageshow", update);
+    update();
+  }
+
+  function addCurrentTimeLabels(time) {
+    for (const target of document.querySelectorAll(`[data-filter-time="${time}"], #time-${time}`)) {
+      const badge = document.createElement("span");
+      badge.className = "current-time-label";
+      badge.textContent = "Bây giờ";
+      target.append(badge);
+    }
+  }
+
   function setupMobileMenu() {
     const menu = document.querySelector(".mobile-menu");
     if (!menu) return;
@@ -438,35 +470,47 @@
     });
   }
 
+  function filterTimelinePhotos(cards, groups, time, selectedPhotoId) {
+    const visibleCards = cards.filter((card) => {
+      const matchesTime = !time || card.dataset.time === time;
+      const matchesPhoto = !selectedPhotoId || card.dataset.photoId === selectedPhotoId;
+      const visible = matchesTime && matchesPhoto;
+      card.parentElement.hidden = !visible;
+      return visible;
+    });
+    groups.forEach((group) => {
+      group.hidden = !visibleCards.some((card) => group.contains(card));
+    });
+    return visibleCards;
+  }
+
   function setupTimeline() {
     const form = document.querySelector(".creator-panel");
     if (!form) return;
-    const timeSelect = form.querySelector("#time-select");
+    const chips = Array.from(form.querySelectorAll("[data-filter-time]"));
     const photoSelect = form.querySelector("#photo-select");
     const cards = Array.from(document.querySelectorAll(".photo-card[data-time][data-photo-id]"));
     const groups = Array.from(document.querySelectorAll(".time-group"));
     cards.forEach(populateTimelineCard);
-    const selectedPhoto = () => {
-      const photo = getPhotoData(photoSelect.value);
-      return photo && photo.folder === timeSelect.value ? photo : null;
+    let selectedTime = "";
+    const refresh = () => {
+      const visibleCards = filterTimelinePhotos(cards, groups, selectedTime, photoSelect.value);
+      fadeSelectedPhotos(visibleCards);
     };
-    const updateVisiblePhotos = (animate = false) => {
-      const chosenCard = cards.find((card) => card.dataset.photoId === photoSelect.value);
-      cards.forEach((card) => {
-        card.parentElement.hidden = Boolean(chosenCard) && card !== chosenCard;
+    const selectTime = (time) => {
+      selectedTime = time;
+      chips.forEach((chip) => {
+        chip.setAttribute("aria-pressed", String(chip.dataset.filterTime === time));
       });
-      groups.forEach((group) => {
-        group.hidden = Boolean(chosenCard) && !group.contains(chosenCard);
-      });
-      if (animate) fadeSelectedPhotos(chosenCard ? [chosenCard] : cards);
+      updatePhotoOptions(photoSelect, time, cards);
+      photoSelect.dispatchEvent(new Event("change", { bubbles: true }));
     };
-    timeSelect.addEventListener("change", () => {
-      updatePhotoOptions(photoSelect, timeSelect.value, cards);
-      updateVisiblePhotos(true);
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => selectTime(chip.dataset.filterTime));
     });
-    photoSelect.addEventListener("change", () => updateVisiblePhotos(true));
-    updateVisiblePhotos();
-    setupCardCreator(form, selectedPhoto);
+    photoSelect.addEventListener("change", refresh);
+    selectTime("");
+    setupCardCreator(form, () => getPhotoData(photoSelect.value));
   }
 
   const photoIdsInTimeOrder = Object.freeze(Object.keys(eventData).sort());
@@ -590,6 +634,57 @@
     displayPhoto();
   }
 
+  function setRailPosition(buttons, selectedTime) {
+    buttons.forEach((button) => {
+      if (button.dataset.railTime === selectedTime) {
+        button.setAttribute("aria-current", "location");
+      } else {
+        button.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  function observeTimelineGroups(groups, buttons) {
+    let observer;
+    const readingLine = () => document.querySelector(".site-header").offsetHeight + 20;
+    const update = () => {
+      const visible = groups.filter((group) => !group.hidden);
+      const current = visible.filter((group) => group.getBoundingClientRect().top <= readingLine() + 2).pop() || visible[0];
+      setRailPosition(buttons, current?.getAttribute("aria-labelledby").slice(5));
+    };
+    const connect = () => {
+      observer?.disconnect();
+      const line = readingLine();
+      const lowerMargin = Math.max(0, window.innerHeight - line - 2);
+      observer = new IntersectionObserver(update, { rootMargin: `-${line}px 0px -${lowerMargin}px 0px` });
+      groups.forEach((group) => observer.observe(group));
+      update();
+    };
+    connect();
+    window.addEventListener("resize", connect);
+    document.querySelector(".creator-panel").addEventListener("change", update);
+  }
+
+  function setupTimelineRail() {
+    const rail = document.querySelector(".timeline-rail");
+    if (!rail) return;
+    const buttons = Array.from(rail.querySelectorAll("[data-rail-time]"));
+    const groups = Array.from(document.querySelectorAll(".time-group"));
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const time = button.dataset.railTime;
+        const group = document.getElementById(`time-${time}`).closest(".time-group");
+        if (group.hidden || document.querySelector("#photo-select").value) {
+          document.querySelector(`[data-filter-time="${time}"]`).click();
+        }
+        const behavior = prefersReducedMotion() ? "instant" : "smooth";
+        group.scrollIntoView({ behavior, block: "start" });
+        setRailPosition(buttons, time);
+      });
+    });
+    observeTimelineGroups(groups, buttons);
+  }
+
   function setupFeatured() {
     const cards = Array.from(document.querySelectorAll(".featured-card"));
     if (cards.length !== 6) return;
@@ -692,9 +787,11 @@
   }
 
   setupMobileMenu();
+  setupCurrentTimeLabels();
   setupTimeline();
   setupDetail();
   setupFeatured();
+  setupTimelineRail();
   setupContact();
   setupReveal();
   setupPageTransitions();

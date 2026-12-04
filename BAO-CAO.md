@@ -21,3 +21,7 @@ Bản 1.0 mô tả hành vi ở mục 4–7 nhưng không có bảng đánh số
 ## Giai đoạn 1 · Đạt
 
 Hai kích thước: trạng thái trống, cập nhật tên và ghi chú, Canvas 360 px, tải JPEG đúng tên, điều hướng bằng phím và giới hạn đầu/cuối đạt. Vuốt thật qua sự kiện cảm ứng trên Chrome 390 px đổi đúng ảnh. Bốn trang có 0 lỗi console trong lượt kiểm tra lại; grep rỗng. Tệp đổi: `anh.html`, `moc-thoi-gian.html`, `js/scripts.js`, `css/styles.css`, `BAO-CAO.md`.
+
+## Giai đoạn 2 · Đạt
+
+1440 và 390 px: chip 09:00 cho 3 ảnh, chọn tiếp một ảnh cho 1, Tất cả khôi phục 18. Thanh mốc nằm bên phải hoặc sát đáy, cập nhật `aria-current` khi cuộn và lọc. Không có nhãn lúc 05:59; lúc 15:45 cả chip và tiêu đề 15:30 có nhãn. Console 0, grep rỗng. Tệp đổi: `moc-thoi-gian.html`, `css/styles.css`, `js/scripts.js`, `BAO-CAO.md`.
