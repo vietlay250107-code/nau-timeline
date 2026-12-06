@@ -195,6 +195,7 @@ export function animateTimelineIndicator(indicator, selectedMarker) {
 
 export function animateImageReveal(image) {
   image.classList.add("loaded");
+  if (image.hasAttribute("data-tilt-active")) return null;
   return animateElement(image, [{ opacity: 0 }, { opacity: 1 }], {
     duration: readMotionDuration("--motion-standard")
   });

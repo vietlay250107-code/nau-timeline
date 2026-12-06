@@ -17,6 +17,8 @@ import {
 document.documentElement.classList.add("motion-enabled");
 
 {
+  const TIMELINE_SEARCH_PAGE_SIZE = 6;
+
   const eventData = Object.freeze({
     "0630-01": {
       title: "Chào đón tân sinh viên Khoa Công nghệ thông tin",
@@ -271,26 +273,27 @@ document.documentElement.classList.add("motion-enabled");
   function renderTimelineCard(context, options) {
     if (!context) throw new Error("Không thể tạo ảnh.");
     const { image, time, width } = options;
+    const rootStyle = getComputedStyle(document.documentElement);
     const layout = measureCardLayout(context, options);
     const scale = width / layout.width;
     context.canvas.width = width;
     context.canvas.height = Math.ceil(layout.height * scale);
     context.scale(scale, scale);
-    context.fillStyle = "#ffffff";
+    context.fillStyle = rootStyle.getPropertyValue("--color-surface").trim();
     context.fillRect(0, 0, layout.width, context.canvas.height / scale);
     context.drawImage(image, 0, 0, layout.width, image.naturalHeight);
     context.textBaseline = "top";
     let position = image.naturalHeight + layout.paddingY;
     if (layout.nameLines.length) {
       context.font = `700 ${layout.fontSize}px "Noto Sans"`;
-      context.fillStyle = "#172435";
+      context.fillStyle = rootStyle.getPropertyValue("--color-text").trim();
       position = drawLines(context, layout.nameLines, layout.paddingX, position, layout.lineHeight) + layout.gap;
     }
     context.font = `700 ${layout.timeFontSize}px "Noto Sans"`;
-    context.fillStyle = "#003FA6";
+    context.fillStyle = rootStyle.getPropertyValue("--color-primary").trim();
     context.fillText(time, layout.paddingX, position);
     context.font = `400 ${layout.fontSize}px "Noto Sans"`;
-    context.fillStyle = "#586574";
+    context.fillStyle = rootStyle.getPropertyValue("--color-text-muted").trim();
     drawLines(context, layout.noteLines, layout.paddingX, position + layout.timeLineHeight + layout.gap, layout.lineHeight);
   }
 
@@ -435,41 +438,9 @@ document.documentElement.classList.add("motion-enabled");
     setupCardShare(form, requiredPhoto);
   }
 
-  function setupCurrentTimeLabels() {
-    const chips = Array.from(document.querySelectorAll("[data-filter-time]")).filter((chip) => chip.dataset.filterTime);
-    if (!chips.length) return;
-    let previousTime;
-    let timer;
-    const update = () => {
-      window.clearTimeout(timer);
-      if (document.hidden) return;
-      const now = new Date();
-      const clock = String(now.getHours()).padStart(2, "0") + String(now.getMinutes()).padStart(2, "0");
-      const currentTime = chips.filter((chip) => chip.dataset.filterTime <= clock).at(-1)?.dataset.filterTime;
-      if (currentTime !== previousTime) {
-        document.querySelectorAll(".current-time-label").forEach((badge) => badge.remove());
-        if (currentTime) addCurrentTimeLabels(currentTime);
-        previousTime = currentTime;
-      }
-      timer = window.setTimeout(update, Math.max(1000, 60000 - (now.getSeconds() * 1000 + now.getMilliseconds())));
-    };
-    document.addEventListener("visibilitychange", update);
-    window.addEventListener("pageshow", update);
-    update();
-  }
-
-  function addCurrentTimeLabels(time) {
-    for (const target of document.querySelectorAll(`[data-filter-time="${time}"], #time-${time}`)) {
-      const badge = document.createElement("span");
-      badge.className = "current-time-label";
-      badge.textContent = "Bây giờ";
-      target.append(badge);
-    }
-  }
-
   function setupLazyImages() {
-    document.querySelectorAll(".photo-card__media img, .developer-card__media img").forEach((image) => {
-      image.loading = "lazy";
+    document.querySelectorAll(".photo-card__media img, .timeline-main .photo-card > img, .developer-card__media img").forEach((image) => {
+      if (image.loading !== "eager") image.loading = "lazy";
       image.decoding = "async";
       const setLoaded = () => animateImageReveal(image);
       image.addEventListener("load", setLoaded, { once: true });
@@ -500,44 +471,50 @@ document.documentElement.classList.add("motion-enabled");
   function populateTimelineCard(card) {
     const title = eventData[card.dataset.photoId]?.title;
     if (!title) return;
+    card.dataset.eventTitle = title;
     card.querySelector(".photo-card__event").textContent = title;
     card.querySelector("img").alt = title;
     card.href = detailHref(card.dataset.photoId);
     card.setAttribute("aria-label", `Xem chi tiết: ${title}`);
   }
 
-  function fadeSelectedPhotos(visibleCards) {
-    for (const card of visibleCards) {
-      const image = card.querySelector("img");
-      if (!image.classList.contains("loaded")) continue;
-      animateElement(image, [
-        { opacity: 0.72 },
-        { opacity: 1 }
-      ], { duration: readMotionToken("--motion-quick") });
-    }
+  function findTimelinePhoto(cards, time, eventTitle) {
+    if (!eventTitle) return null;
+    const matchingCard = cards.find((card) => card.dataset.time === time && card.dataset.eventTitle === eventTitle);
+    return matchingCard ? getPhotoData(matchingCard.dataset.photoId) : null;
   }
 
   function updatePhotoOptions(photoSelect, time, cards) {
+    const previousTitle = photoSelect.value;
+    const timeCards = cards.filter((card) => card.dataset.time === time);
     photoSelect.replaceChildren(new Option("Chọn ảnh", ""));
     photoSelect.disabled = !time;
-    cards.filter((card) => card.dataset.time === time).forEach((card) => {
-      const photo = getPhotoData(card.dataset.photoId);
-      if (photo) photoSelect.add(new Option("Ảnh " + photo.number, card.dataset.photoId));
+    timeCards.forEach((card) => {
+      const eventTitle = card.dataset.eventTitle;
+      if (!eventTitle) return;
+      const option = new Option(eventTitle, eventTitle);
+      option.dataset.eventTitle = eventTitle;
+      option.setAttribute("aria-label", eventTitle);
+      option.title = eventTitle;
+      photoSelect.add(option);
     });
+    const previousTitleExists = timeCards.some((card) => card.dataset.eventTitle === previousTitle);
+    photoSelect.value = previousTitleExists ? previousTitle : timeCards[0]?.dataset.eventTitle || "";
+    photoSelect.title = photoSelect.value;
   }
 
   function normalizeSearchText(value) {
     return value.toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   }
 
-  function filterTimelinePhotos(cards, groups, time, selectedPhotoId, query) {
+  function filterTimelinePhotos(cards, groups, time, selectedEventTitle, query) {
     const normalizedQuery = normalizeSearchText(query);
     const visibleCards = cards.filter((card) => {
-      const title = eventData[card.dataset.photoId]?.title || "";
+      const title = card.dataset.eventTitle || "";
       const intro = eventData[card.dataset.photoId]?.intro || "";
       const searchText = normalizeSearchText(title + " " + intro);
-      const visible = (!time || card.dataset.time === time)
-        && (!selectedPhotoId || card.dataset.photoId === selectedPhotoId)
+      const visible = card.dataset.time === time
+        && (!selectedEventTitle || card.dataset.eventTitle === selectedEventTitle)
         && searchText.includes(normalizedQuery);
       card.parentElement.hidden = !visible;
       return visible;
@@ -548,57 +525,238 @@ document.documentElement.classList.add("motion-enabled");
     return visibleCards;
   }
 
-  function setupTimelineSearch(searchInput, clearButton, selectTime, refresh) {
+  function fadeSelectedPhotos(visibleCards) {
+    for (const card of visibleCards) {
+      const image = card.querySelector("img");
+      if (!image.classList.contains("loaded") || image.hasAttribute("data-tilt-active")) continue;
+      animateElement(image, [
+        { opacity: 0.72 },
+        { opacity: 1 }
+      ], { duration: readMotionToken("--motion-quick") });
+    }
+  }
+  function filterTimelineSearchItems(cards, query) {
+    const normalizedQuery = normalizeSearchText(query);
+    return Object.entries(eventData).map(([photoId, event]) => {
+      const matchingCard = cards.find((card) => card.dataset.photoId === photoId);
+      const image = matchingCard?.querySelector("img");
+      const photo = getPhotoData(photoId);
+      if (!matchingCard || !image || !photo) return null;
+      const searchText = normalizeSearchText(event.title + " " + event.intro);
+      if (!searchText.includes(normalizedQuery)) return null;
+      return {
+        photoId,
+        time: photo.time,
+        timeId: matchingCard.dataset.time,
+        eventTitle: event.title,
+        imageSource: image.currentSrc || image.src
+      };
+    }).filter(Boolean);
+  }
+
+  function getTimelinePaginationItems(totalPages, currentPage) {
+    if (totalPages < 1) return [];
+    const boundedPage = Math.min(totalPages, Math.max(1, currentPage));
+    const candidatePages = [1, 2, 3, totalPages - 2, totalPages - 1, totalPages, boundedPage - 2, boundedPage - 1, boundedPage, boundedPage + 1, boundedPage + 2];
+    const pageNumbers = [...new Set(candidatePages.filter((pageNumber) => pageNumber >= 1 && pageNumber <= totalPages))].sort((leftPage, rightPage) => leftPage - rightPage);
+    return pageNumbers.reduce((items, pageNumber, pageIndex) => {
+      if (pageIndex > 0 && pageNumber - pageNumbers[pageIndex - 1] > 1) items.push("ellipsis");
+      items.push(pageNumber);
+      return items;
+    }, []);
+  }
+
+  function createTimelineSearchResultButton(item, selectedTime, selectedEventTitle) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "timeline-search-result";
+    button.dataset.searchPhotoId = item.photoId;
+    button.setAttribute("aria-label", "Chọn ảnh: " + item.eventTitle + ", mốc " + item.time);
+    if (item.timeId === selectedTime && item.eventTitle === selectedEventTitle) button.setAttribute("aria-current", "true");
+    const image = document.createElement("img");
+    image.className = "timeline-search-result__image";
+    image.src = item.imageSource;
+    image.alt = "";
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.setAttribute("data-no-tilt", "");
+    const title = document.createElement("span");
+    title.className = "timeline-search-result__title";
+    title.textContent = item.eventTitle;
+    const time = document.createElement("span");
+    time.className = "timeline-search-result__time";
+    time.textContent = item.time;
+    button.append(image, title, time);
+    return button;
+  }
+
+  function createTimelinePageButton(label, pageNumber, accessibleLabel, isCurrentPage) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "timeline-page-button";
+    button.dataset.pageNumber = String(pageNumber);
+    button.textContent = label;
+    button.setAttribute("aria-label", accessibleLabel);
+    if (isCurrentPage) button.setAttribute("aria-current", "page");
+    return button;
+  }
+
+  function renderTimelinePagination(paginationElement, totalPages, currentPage) {
+    paginationElement.replaceChildren();
+    paginationElement.hidden = totalPages <= 1;
+    if (paginationElement.hidden) return;
+    const previousButton = createTimelinePageButton("Trở về", currentPage - 1, "Trở về", false);
+    previousButton.disabled = currentPage === 1;
+    paginationElement.append(previousButton);
+    getTimelinePaginationItems(totalPages, currentPage).forEach((pageItem) => {
+      if (pageItem === "ellipsis") {
+        const ellipsis = document.createElement("span");
+        ellipsis.className = "timeline-pagination-ellipsis";
+        ellipsis.textContent = "…";
+        ellipsis.setAttribute("aria-hidden", "true");
+        paginationElement.append(ellipsis);
+        return;
+      }
+      const pageNumber = Number(pageItem);
+      const pageButton = createTimelinePageButton(String(pageNumber), pageNumber, "Trang " + pageNumber, pageNumber === currentPage);
+      paginationElement.append(pageButton);
+    });
+    const nextButton = createTimelinePageButton("Trang tiếp", currentPage + 1, "Trang tiếp", false);
+    nextButton.disabled = currentPage === totalPages;
+    paginationElement.append(nextButton);
+  }
+
+  function renderTimelineSearchPage(state, resultsElement, paginationElement) {
+    const firstItemIndex = (state.currentPage - 1) * TIMELINE_SEARCH_PAGE_SIZE;
+    const pageItems = state.matchingItems.slice(firstItemIndex, firstItemIndex + TIMELINE_SEARCH_PAGE_SIZE);
+    const buttons = pageItems.map((item) => createTimelineSearchResultButton(item, state.selectedTime, state.selectedEventTitle));
+    resultsElement.replaceChildren(...buttons);
+    renderTimelinePagination(paginationElement, Math.ceil(state.matchingItems.length / TIMELINE_SEARCH_PAGE_SIZE), state.currentPage);
+  }
+
+  function handleTimelinePaginationClick(event, state, resultsElement, paginationElement) {
+    const pageButton = event.target.closest("button[data-page-number]");
+    if (!pageButton || pageButton.disabled) return;
+    const requestedPage = Number(pageButton.dataset.pageNumber);
+    const totalPages = Math.ceil(state.matchingItems.length / TIMELINE_SEARCH_PAGE_SIZE);
+    if (!Number.isInteger(requestedPage) || requestedPage < 1 || requestedPage > totalPages) return;
+    state.currentPage = requestedPage;
+    renderTimelineSearchPage(state, resultsElement, paginationElement);
+    paginationElement.querySelector("[aria-current=\"page\"]")?.focus();
+  }
+
+  function handleTimelineSearchResultClick(event, selectPhoto) {
+    const resultButton = event.target.closest("button[data-search-photo-id]");
+    if (!resultButton) return;
+    selectPhoto(resultButton.dataset.searchPhotoId);
+  }
+
+  function setupTimelineSearchResults(cards, resultsElement, paginationElement, resultCount, emptyState, selectPhoto) {
+    const state = { currentPage: 1, matchingItems: [], selectedTime: "", selectedEventTitle: "" };
+    const update = (query, time, eventTitle, resetCurrentPage = false) => {
+      if (resetCurrentPage) state.currentPage = 1;
+      state.matchingItems = filterTimelineSearchItems(cards, query);
+      state.selectedTime = time;
+      state.selectedEventTitle = eventTitle;
+      const totalPages = Math.ceil(state.matchingItems.length / TIMELINE_SEARCH_PAGE_SIZE);
+      state.currentPage = Math.min(state.currentPage, Math.max(1, totalPages));
+      resultCount.textContent = "Tìm thấy " + state.matchingItems.length + " ảnh";
+      emptyState.hidden = state.matchingItems.length > 0;
+      renderTimelineSearchPage(state, resultsElement, paginationElement);
+    };
+    paginationElement.addEventListener("click", (event) => handleTimelinePaginationClick(event, state, resultsElement, paginationElement));
+    resultsElement.addEventListener("click", (event) => handleTimelineSearchResultClick(event, selectPhoto));
+    return { update };
+  }
+
+  function setupTimelineSearch(searchInput, clearButton, selectTime, refreshSearchResults, firstTime) {
     if (!searchInput || !clearButton) return;
-    searchInput.addEventListener("input", refresh);
+    searchInput.addEventListener("input", refreshSearchResults);
     clearButton.addEventListener("click", () => {
       searchInput.value = "";
-      selectTime("");
+      refreshSearchResults();
+      selectTime(firstTime);
       searchInput.focus();
     });
+  }
+
+  function refreshTimeline(cards, groups, photoSelect, searchInput, clearButton, searchResults, state) {
+    const visibleCards = filterTimelinePhotos(cards, groups, state.selectedTime, photoSelect.value, "");
+    searchResults.update(searchInput?.value || "", state.selectedTime, photoSelect.value);
+    clearButton.hidden = !searchInput?.value && !photoSelect.value;
+    fadeSelectedPhotos(visibleCards);
+    document.querySelectorAll(".timeline-rail [data-rail-time]").forEach((button) => {
+      const hasResults = visibleCards.some((card) => card.dataset.time === button.dataset.railTime);
+      button.disabled = !hasResults;
+    });
+    if (!state.isInitializing && !state.isSelectingSearchResult) {
+      document.dispatchEvent(new CustomEvent("timeline:imagechange", {
+        detail: { time: state.selectedTime, eventTitle: photoSelect.value }
+      }));
+    }
+  }
+
+  function selectTimelineTime(time, chips, firstChip, chipIndicator, photoSelect, cards, state) {
+    const selectedChip = chips.find((chip) => chip.dataset.filterTime === time) || firstChip;
+    state.selectedTime = selectedChip.dataset.filterTime;
+    chips.forEach((chip) => chip.setAttribute("aria-pressed", String(chip === selectedChip)));
+    animateChipSelection(chipIndicator, selectedChip);
+    updatePhotoOptions(photoSelect, state.selectedTime, cards);
+    photoSelect.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function keepTimelinePhotoBelowHeader(photoCard) {
+    const headerBottom = document.querySelector(".site-header")?.getBoundingClientRect().bottom || 0;
+    const minimumTop = headerBottom + 12;
+    const photoTop = photoCard.getBoundingClientRect().top;
+    if (photoTop < minimumTop) window.scrollBy({ top: photoTop - minimumTop, behavior: "auto" });
+  }
+
+  function handleTimelineSearchPhotoSelection(photoId, cards, photoSelect, state, selectTime) {
+    const selectedCard = cards.find((card) => card.dataset.photoId === photoId);
+    if (!selectedCard) return;
+    state.isSelectingSearchResult = true;
+    try {
+      selectTime(selectedCard.dataset.time);
+    } finally {
+      state.isSelectingSearchResult = false;
+    }
+    photoSelect.value = selectedCard.dataset.eventTitle;
+    photoSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    selectedCard.scrollIntoView({ behavior: "auto", block: "start" });
+    selectedCard.focus({ preventScroll: true });
+    keepTimelinePhotoBelowHeader(selectedCard);
   }
 
   function setupTimeline() {
     const form = document.querySelector(".creator-panel");
     if (!form) return;
     const chips = Array.from(form.querySelectorAll("[data-filter-time]"));
+    if (!chips.length) return;
+    const firstChip = chips[0];
+    const firstTime = firstChip.dataset.filterTime;
     const chipIndicator = form.querySelector(".time-chip-indicator");
     const photoSelect = form.querySelector("#photo-select");
     const cards = Array.from(document.querySelectorAll(".photo-card[data-time][data-photo-id]"));
     const groups = Array.from(document.querySelectorAll(".time-group"));
     const searchInput = document.querySelector("#timeline-search");
-    const resultCount = document.querySelector("#timeline-result-count");
-    const emptyState = document.querySelector("#timeline-empty-state");
     const clearButton = document.querySelector("#clear-timeline-filters");
+    const state = { selectedTime: firstTime, isInitializing: true, isSelectingSearchResult: false };
     cards.forEach(populateTimelineCard);
-    let selectedTime = "";
-    const refresh = () => {
-      const visibleCards = filterTimelinePhotos(cards, groups, selectedTime, photoSelect.value, searchInput?.value || "");
-      resultCount.textContent = "Tìm thấy " + visibleCards.length + " ảnh";
-      emptyState.hidden = visibleCards.length > 0;
-      clearButton.hidden = !searchInput.value && !selectedTime && !photoSelect.value;
-      fadeSelectedPhotos(visibleCards);
-      document.querySelectorAll(".timeline-rail [data-rail-time]").forEach((button) => {
-        const hasResults = visibleCards.some((card) => card.dataset.time === button.dataset.railTime);
-        button.disabled = !hasResults;
-      });
-    };
-    const selectTime = (time) => {
-      selectedTime = time;
-      chips.forEach((chip) => {
-        chip.setAttribute("aria-pressed", String(chip.dataset.filterTime === time));
-      });
-      animateChipSelection(chipIndicator, chips.find((chip) => chip.dataset.filterTime === time));
-      updatePhotoOptions(photoSelect, time, cards);
-      photoSelect.dispatchEvent(new Event("change", { bubbles: true }));
-    };
-    chips.forEach((chip) => {
-      chip.addEventListener("click", () => selectTime(chip.dataset.filterTime));
+    const searchResultsElement = document.querySelector("#timeline-search-results");
+    const paginationElement = document.querySelector("#timeline-search-pagination");
+    const searchResults = setupTimelineSearchResults(cards, searchResultsElement, paginationElement, document.querySelector("#timeline-result-count"), document.querySelector("#timeline-empty-state"), (photoId) => handleTimelineSearchPhotoSelection(photoId, cards, photoSelect, state, selectTime));
+    const refresh = () => refreshTimeline(cards, groups, photoSelect, searchInput, clearButton, searchResults, state);
+    const selectTime = (time) => selectTimelineTime(time, chips, firstChip, chipIndicator, photoSelect, cards, state);
+    chips.forEach((chip) => chip.addEventListener("click", () => selectTime(chip.dataset.filterTime)));
+    photoSelect.addEventListener("change", () => {
+      photoSelect.title = photoSelect.value;
+      refresh();
     });
-    photoSelect.addEventListener("change", refresh);
-    setupTimelineSearch(searchInput, clearButton, selectTime, refresh);
-    selectTime("");
-    setupCardCreator(form, () => getPhotoData(photoSelect.value));
+    setupTimelineSearch(searchInput, clearButton, selectTime, () => searchResults.update(searchInput.value, state.selectedTime, photoSelect.value, true), firstTime);
+    selectTime(firstTime);
+    state.isInitializing = false;
+    setupCardCreator(form, () => findTimelinePhoto(cards, state.selectedTime, photoSelect.value));
   }
 
   const photoIdsInTimeOrder = Object.freeze(Object.keys(eventData).sort());
@@ -782,6 +940,21 @@ document.documentElement.classList.add("motion-enabled");
       });
     });
     observeTimelineGroups(groups, buttons);
+    const gallery = rail.closest(".timeline-gallery");
+    const footer = document.querySelector(".site-footer");
+    const updateRailVisibility = () => {
+      const bounds = gallery.getBoundingClientRect();
+      const headerBottom = document.querySelector(".site-header").getBoundingClientRect().bottom;
+      const footerTop = footer.getBoundingClientRect().top;
+      rail.toggleAttribute("data-in-timeline", bounds.top < window.innerHeight - rail.offsetHeight
+        && bounds.bottom > headerBottom && footerTop >= window.innerHeight);
+    };
+    const visibilityObserver = new IntersectionObserver(updateRailVisibility);
+    visibilityObserver.observe(gallery);
+    visibilityObserver.observe(footer);
+    window.addEventListener("scroll", updateRailVisibility, { passive: true });
+    window.addEventListener("resize", updateRailVisibility);
+    updateRailVisibility();
   }
 
   function createDailyRandom(seed) {
@@ -824,6 +997,243 @@ document.documentElement.classList.add("motion-enabled");
     });
   }
 
+  const AUTOPLAY_MS = 2000;
+
+  function createRandomPhotoIds(count) {
+    const ids = Object.keys(eventData).filter((id) => id !== "1200-01");
+    for (let index = ids.length - 1; index > 0; index--) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [ids[index], ids[swapIndex]] = [ids[swapIndex], ids[index]];
+    }
+    return ids.slice(0, count);
+  }
+
+  function createShowcaseState(carousel) {
+    const track = carousel.querySelector(".showcase-track");
+    const slides = Array.from(track?.children || []);
+    const previousButton = carousel.querySelector(".showcase-arrow--prev");
+    const nextButton = carousel.querySelector(".showcase-arrow--next");
+    if (!track || !slides.length || !previousButton || !nextButton) return null;
+    return {
+      carousel,
+      track,
+      slides,
+      previousButton,
+      nextButton,
+      reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)"),
+      currentSlide: 0,
+      autoplayTimer: null,
+      transitionTimer: null,
+      transitionDuration: 0,
+      nextAutoplayDelay: AUTOPLAY_MS,
+      activePointerId: null,
+      focused: false,
+      isVisible: false,
+      isTransitioning: false,
+      intersectionObserver: null
+    };
+  }
+
+  function setupShowcasePhotos(state) {
+    createRandomPhotoIds(state.slides.length).forEach((id, index) => {
+      const photo = getPhotoData(id);
+      const event = eventData[id];
+      const slide = state.slides[index];
+      const image = slide.querySelector("img");
+      const link = slide.querySelector("a");
+      if (!photo || !event || !image || !link) return;
+      link.href = detailHref(id);
+      link.setAttribute("aria-label", "Xem ảnh: " + event.title);
+      image.src = photo.src;
+      image.alt = event.title;
+      image.loading = "eager";
+      image.decoding = "async";
+      image.draggable = false;
+    });
+  }
+  function showShowcaseSlide(state, index) {
+    state.currentSlide = (index + state.slides.length) % state.slides.length;
+    state.track.style.transform = `translateX(-${state.currentSlide * 100}%)`;
+    state.slides.forEach((slide, slideIndex) => {
+      const isCurrentSlide = slideIndex === state.currentSlide;
+      const link = slide.querySelector("a");
+      slide.setAttribute("aria-hidden", String(!isCurrentSlide));
+      if (link) link.tabIndex = isCurrentSlide ? 0 : -1;
+    });
+  }
+
+  function readShowcaseTransitionDuration(track) {
+    return getComputedStyle(track).transitionDuration.split(",").reduce((longestDuration, value) => {
+      const duration = Number.parseFloat(value);
+      if (!Number.isFinite(duration)) return longestDuration;
+      const milliseconds = value.trim().endsWith("ms") ? duration : duration * 1000;
+      return Math.max(longestDuration, milliseconds);
+    }, 0);
+  }
+
+  function stopShowcaseAutoplay(state) {
+    if (!state.autoplayTimer) return;
+    window.clearTimeout(state.autoplayTimer);
+    state.autoplayTimer = null;
+  }
+
+  function canShowcaseAutoplay(state) {
+    return state.isVisible
+      && !state.isTransitioning
+      && state.activePointerId === null
+      && !state.focused
+      && !state.reducedMotion.matches
+      && !document.hidden;
+  }
+
+  function startShowcaseAutoplay(state, delay = AUTOPLAY_MS) {
+    if (state.autoplayTimer || !canShowcaseAutoplay(state)) return;
+    state.autoplayTimer = window.setTimeout(() => {
+      state.autoplayTimer = null;
+      if (!canShowcaseAutoplay(state)) return;
+      moveShowcaseSlide(state, 1, false);
+    }, delay);
+  }
+
+  function finishShowcaseTransition(state) {
+    if (!state.isTransitioning) return;
+    window.clearTimeout(state.transitionTimer);
+    state.transitionTimer = null;
+    state.isTransitioning = false;
+    startShowcaseAutoplay(state, state.nextAutoplayDelay);
+  }
+
+  function moveShowcaseSlide(state, step, isManual = true) {
+    if (isManual) stopShowcaseAutoplay(state);
+    if (state.isTransitioning) {
+      if (isManual) state.nextAutoplayDelay = AUTOPLAY_MS;
+      return;
+    }
+    state.transitionDuration = readShowcaseTransitionDuration(state.track);
+    state.nextAutoplayDelay = Math.max(0, AUTOPLAY_MS - state.transitionDuration);
+    state.isTransitioning = state.transitionDuration > 0;
+    showShowcaseSlide(state, state.currentSlide + step);
+    if (!state.isTransitioning) {
+      startShowcaseAutoplay(state, state.nextAutoplayDelay);
+      return;
+    }
+    state.transitionTimer = window.setTimeout(() => finishShowcaseTransition(state), state.transitionDuration + 50);
+  }
+
+  function handleShowcaseTransitionEnd(state, event) {
+    if (event.target !== state.track || event.propertyName !== "transform") return;
+    finishShowcaseTransition(state);
+  }
+
+  function setupShowcaseLinkDragging(carousel) {
+    let dragStart = null;
+    let suppressedLink = null;
+    carousel.addEventListener("pointerdown", (event) => {
+      suppressedLink = null;
+      if (!event.isPrimary || event.button !== 0 || !(event.target instanceof Element)) {
+        dragStart = null;
+        return;
+      }
+      const link = event.target.closest(".showcase-slide a");
+      if (!link) return;
+      dragStart = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, link, moved: false };
+    });
+    window.addEventListener("pointermove", (event) => {
+      if (!dragStart || event.pointerId !== dragStart.pointerId) return;
+      if (Math.hypot(event.clientX - dragStart.x, event.clientY - dragStart.y) > 8) dragStart.moved = true;
+    });
+    window.addEventListener("pointerup", (event) => {
+      if (!dragStart || event.pointerId !== dragStart.pointerId) return;
+      const releasedLink = event.target instanceof Element ? event.target.closest(".showcase-slide a") : null;
+      suppressedLink = dragStart.moved && releasedLink === dragStart.link ? dragStart.link : null;
+      dragStart = null;
+    });
+    window.addEventListener("pointercancel", (event) => {
+      if (!dragStart || event.pointerId !== dragStart.pointerId) return;
+      dragStart = null;
+      suppressedLink = null;
+    });
+    carousel.addEventListener("click", (event) => {
+      if (event.detail === 0 || !suppressedLink || !(event.target instanceof Element)) return;
+      const link = event.target.closest(".showcase-slide a");
+      if (link !== suppressedLink) return;
+      suppressedLink = null;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+  }
+  function setupShowcaseControls(state) {
+    state.previousButton.addEventListener("click", () => moveShowcaseSlide(state, -1));
+    state.nextButton.addEventListener("click", () => moveShowcaseSlide(state, 1));
+    state.carousel.addEventListener("keydown", (event) => {
+      if (hasModifierKey(event) || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+      event.preventDefault();
+      const previousSlide = state.currentSlide;
+      moveShowcaseSlide(state, event.key === "ArrowLeft" ? -1 : 1);
+      if (previousSlide === state.currentSlide || !(event.target instanceof Element) || !event.target.closest(".showcase-slide a")) return;
+      const activeLink = state.slides[state.currentSlide].querySelector("a");
+      if (activeLink) activeLink.focus({ preventScroll: true });
+    });
+    state.track.addEventListener("transitionend", (event) => handleShowcaseTransitionEnd(state, event));
+    state.track.addEventListener("transitioncancel", (event) => handleShowcaseTransitionEnd(state, event));
+    setupPhotoSwipes(state.carousel, (step) => moveShowcaseSlide(state, step));
+    setupShowcaseLinkDragging(state.carousel);
+  }
+
+  function setupShowcaseAutoplay(state) {
+    state.carousel.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || event.button !== 0) return;
+      state.activePointerId = event.pointerId;
+      stopShowcaseAutoplay(state);
+    });
+    const handlePointerEnd = (event) => {
+      if (event.pointerId !== state.activePointerId) return;
+      state.activePointerId = null;
+      startShowcaseAutoplay(state);
+    };
+    window.addEventListener("pointerup", handlePointerEnd);
+    window.addEventListener("pointercancel", handlePointerEnd);
+    state.carousel.addEventListener("focusin", () => {
+      state.focused = true;
+      stopShowcaseAutoplay(state);
+    });
+    state.carousel.addEventListener("focusout", (event) => {
+      state.focused = state.carousel.contains(event.relatedTarget);
+      if (!state.focused) startShowcaseAutoplay(state);
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopShowcaseAutoplay(state);
+      else startShowcaseAutoplay(state);
+    });
+    state.reducedMotion.addEventListener("change", () => {
+      if (state.reducedMotion.matches) {
+        stopShowcaseAutoplay(state);
+        finishShowcaseTransition(state);
+        return;
+      }
+      startShowcaseAutoplay(state);
+    });
+    state.intersectionObserver = new IntersectionObserver((entries) => {
+      const entry = entries.find((observedEntry) => observedEntry.target === state.carousel);
+      if (!entry) return;
+      state.isVisible = entry.isIntersecting;
+      if (state.isVisible) startShowcaseAutoplay(state);
+      else stopShowcaseAutoplay(state);
+    }, { threshold: 0.1 });
+    state.intersectionObserver.observe(state.carousel);
+  }
+
+  function setupShowcase() {
+    const carousel = document.querySelector("#showcase-carousel");
+    if (!carousel) return;
+    const state = createShowcaseState(carousel);
+    if (!state) return;
+    setupShowcasePhotos(state);
+    showShowcaseSlide(state, 0);
+    setupShowcaseControls(state);
+    setupShowcaseAutoplay(state);
+  }
+
   function setupImageDialog(openButton) {
     const dialog = document.querySelector("#image-dialog");
     const closeButton = document.querySelector("#close-image-dialog");
@@ -851,16 +1261,6 @@ document.documentElement.classList.add("motion-enabled");
       dialog.style.removeProperty("transform");
       document.body.style.overflow = previousOverflow;
       openButton.focus();
-    });
-  }
-
-  function setupRandomPhoto() {
-    const button = document.querySelector("#random-photo");
-    if (!button) return;
-    const availableIds = Object.keys(eventData).filter((id) => id !== "1200-01");
-    button.addEventListener("click", () => {
-      const photoId = availableIds[Math.floor(Math.random() * availableIds.length)];
-      window.location.assign(detailHref(photoId));
     });
   }
 
@@ -967,14 +1367,13 @@ document.documentElement.classList.add("motion-enabled");
   }
 
   setupMobileMenu();
-  setupCurrentTimeLabels();
   setupTimeline();
   setupDetail();
   setupFeatured();
+  setupShowcase();
   setupLazyImages();
   setupTimelineRail();
   setupContact();
-  setupRandomPhoto();
   setupBackToTop();
   setupReveal();
   setupPageTransitions();

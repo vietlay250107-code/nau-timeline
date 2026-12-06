@@ -8,8 +8,13 @@
   <link rel="stylesheet" href="./assets/vendor/bootstrap-5.3/bootstrap.min.css">
   <link rel="stylesheet" href="./css/styles.css">
   <script type="module" src="./js/scripts.js"></script>
+  <script defer src="./js/hero-3d.js"></script>
+  <script defer src="./js/image-3d.js"></script>
 </head>
 <body class="site-page">
+  <div class="site-particles" aria-hidden="true">
+    <canvas id="site-particles-canvas" tabindex="-1"></canvas>
+  </div>
   <header class="site-header">
     <nav class="site-container site-nav navbar navbar-expand-lg" aria-label="Điều hướng chính">
       <a class="brand" href="./index.html" aria-label="Trang chủ NAU Timeline">
@@ -54,21 +59,21 @@
         <div class="col-12 col-md-4">
           <figure class="photo-card developer-card">
             <div class="developer-card__media">
-              <img class="developer-photo" src="assets/img/nha-phat-trien/nha-phat-trien-01.jpg" alt="Nguyễn Hoàng Việt, ảnh 1" width="1080" height="1440" loading="lazy" decoding="async">
+              <img class="developer-photo" draggable="false" src="assets/img/nha-phat-trien/nha-phat-trien-01.jpg" alt="Nguyễn Hoàng Việt, ảnh 1" width="1080" height="1440" loading="lazy" decoding="async">
             </div>
           </figure>
         </div>
         <div class="col-12 col-md-4">
           <figure class="photo-card developer-card">
             <div class="developer-card__media">
-              <img class="developer-photo" src="assets/img/nha-phat-trien/nha-phat-trien-02.jpg" alt="Nguyễn Hoàng Việt, ảnh 2" width="1080" height="1440" loading="lazy" decoding="async">
+              <img class="developer-photo" draggable="false" src="assets/img/nha-phat-trien/nha-phat-trien-02.jpg" alt="Nguyễn Hoàng Việt, ảnh 2" width="1080" height="1440" loading="lazy" decoding="async">
             </div>
           </figure>
         </div>
         <div class="col-12 col-md-4">
           <figure class="photo-card developer-card">
             <div class="developer-card__media">
-              <img class="developer-photo developer-photo--third" src="assets/img/nha-phat-trien/nha-phat-trien-03.jpg" alt="Nguyễn Hoàng Việt, ảnh 3" width="720" height="1280" loading="lazy" decoding="async">
+              <img class="developer-photo developer-photo--third" draggable="false" src="assets/img/nha-phat-trien/nha-phat-trien-03.jpg" alt="Nguyễn Hoàng Việt, ảnh 3" width="720" height="1280" loading="lazy" decoding="async">
             </div>
           </figure>
         </div>
@@ -78,6 +83,7 @@
       <h2 id="developer-system-title">Xây dựng hệ thống website NAU Timeline</h2>
       <h3>Tổng quan</h3>
       <p>NAU Timeline là website tĩnh gồm bốn trang: Trang chủ, Mốc thời gian, Giới thiệu, và trang chi tiết ảnh (không nằm trong menu). Hệ thống giới thiệu 18 hình ảnh về các hoạt động tại Trường Đại học Nghệ An, sắp xếp theo năm mốc giờ trong ngày: 06:30, 09:00, 12:00, 15:30 và 19:00. Website không có máy chủ xử lý và không có cơ sở dữ liệu; mọi thao tác của người dùng được thực hiện ngay trong trình duyệt.</p>
+      <p>Trang chủ kết hợp carousel “Những khoảnh khắc đặc biệt tại Trường đại học Nghệ An” với sáu ảnh nổi bật. Trang Mốc thời gian cho phép chọn một trong năm mốc, tìm ảnh theo tiêu đề và phần giới thiệu, rồi chọn ảnh sự kiện theo tên. Mỗi ảnh có trang chi tiết riêng. Giao diện thích ứng với điện thoại, hỗ trợ bàn phím, chế độ sáng/tối theo thiết lập thiết bị và tắt chuyển động khi bật chế độ giảm chuyển động. Nền hạt và hiệu ứng nghiêng ảnh dùng Babylon.js cục bộ.</p>
       <h3>Công nghệ và ngôn ngữ sử dụng</h3>
       <ul>
         <li>HTML5: xây dựng cấu trúc bốn trang bằng các thẻ ngữ nghĩa, khai báo ngôn ngữ tiếng Việt và thẻ meta viewport để hiển thị đúng trên thiết bị di động.</li>
@@ -163,7 +169,6 @@
                   <span>TikTok</span>
                 </a>
               </div>
-              <a class="footer-feedback" href="mailto:vietlay20107@gmail.com?subject=G%C3%B3p%20%C3%BD%20NAU%20Timeline&amp;body=Xin%20ch%C3%A0o%2C%0A%0AG%C3%B3p%20%C3%BD%20c%E1%BB%A7a%20t%C3%B4i%3A%0A">Góp ý cho chúng tôi</a>
             </div>
           </section>
         </div>

@@ -8,8 +8,13 @@
   <link rel="stylesheet" href="./assets/vendor/bootstrap-5.3/bootstrap.min.css">
   <link rel="stylesheet" href="./css/styles.css">
   <script type="module" src="./js/scripts.js"></script>
+  <script defer src="js/hero-3d.js"></script>
+  <script defer src="./js/image-3d.js"></script>
 </head>
 <body class="site-page">
+  <div class="site-particles" aria-hidden="true">
+    <canvas id="site-particles-canvas" tabindex="-1"></canvas>
+  </div>
   <header class="site-header">
     <nav class="site-container site-nav navbar navbar-expand-lg" aria-label="Điều hướng chính">
       <a class="brand" href="./index.html" aria-label="Trang chủ NAU Timeline">
@@ -34,44 +39,63 @@
     </nav>
   </header>
   <main class="site-container page-main home-main">
+    <section class="showcase-section" aria-labelledby="showcase-title">
+      <div class="showcase-inner">
+        <h2 id="showcase-title" class="showcase-title">Những khoảnh khắc đặc biệt tại Trường đại học Nghệ An</h2>
+        <div class="showcase-carousel" id="showcase-carousel" role="region" aria-roledescription="carousel" aria-label="Những khoảnh khắc đặc biệt tại Trường đại học Nghệ An">
+          <ul class="showcase-track">
+            <li class="showcase-slide" aria-roledescription="slide" aria-hidden="false"><a href="./anh.html?id=0630-01" aria-label="Xem ảnh: Chào đón tân sinh viên Khoa Công nghệ thông tin" tabindex="0"><img src="./assets/img/su-kien/0630/01.jpg" alt="" draggable="false" data-no-tilt decoding="async"></a></li>
+            <li class="showcase-slide" aria-roledescription="slide" aria-hidden="true"><a href="./anh.html?id=0630-02" aria-label="Xem ảnh: Hội chợ chào tân sinh viên năm 2026" tabindex="-1"><img src="./assets/img/su-kien/0630/02.jpg" alt="" draggable="false" data-no-tilt loading="eager" decoding="async"></a></li>
+            <li class="showcase-slide" aria-roledescription="slide" aria-hidden="true"><a href="./anh.html?id=0630-03" aria-label="Xem ảnh: Hội thảo hợp tác Trường Đại học Nghệ An với doanh nghiệp" tabindex="-1"><img src="./assets/img/su-kien/0630/03.jpg" alt="" draggable="false" data-no-tilt loading="eager" decoding="async"></a></li>
+            <li class="showcase-slide" aria-roledescription="slide" aria-hidden="true"><a href="./anh.html?id=0630-04" aria-label="Xem ảnh: Lễ khai giảng lớp bồi dưỡng nhận thức về Đảng khóa VI năm 2026" tabindex="-1"><img src="./assets/img/su-kien/0630/04.jpg" alt="" draggable="false" data-no-tilt loading="eager" decoding="async"></a></li>
+            <li class="showcase-slide" aria-roledescription="slide" aria-hidden="true"><a href="./anh.html?id=0630-05" aria-label="Xem ảnh: Talkshow Từ giảng đường đến hành trình khởi nghiệp" tabindex="-1"><img src="./assets/img/su-kien/0630/05.jpg" alt="" draggable="false" data-no-tilt loading="eager" decoding="async"></a></li>
+          </ul>
+          <button class="showcase-arrow showcase-arrow--prev" type="button" aria-label="Ảnh trước">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 4 7 12 15 20"/></svg>
+          </button>
+          <button class="showcase-arrow showcase-arrow--next" type="button" aria-label="Ảnh sau">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 4 17 12 9 20"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
     <h1 class="home-title reveal-target">NAU Timeline</h1>
-    <button class="button button-outline random-photo-button" id="random-photo" type="button">Ảnh ngẫu nhiên</button>
     <section class="featured-section" aria-labelledby="featured-title">
       <h2 id="featured-title" class="reveal-target">Ảnh nổi bật</h2>
       <div class="row g-4">
         <div class="col-12 col-sm-6 col-lg-4">
           <a class="photo-card featured-card" href="./anh.html?id=0630-03">
-            <div class="photo-card__media"><img class="img-fluid" src="./assets/img/su-kien/0630/03.jpg" alt="Hội thảo hợp tác Trường Đại học Nghệ An với doanh nghiệp"></div>
+            <div class="photo-card__media"><img class="img-fluid" draggable="false" src="./assets/img/su-kien/0630/03.jpg" alt="Hội thảo hợp tác Trường Đại học Nghệ An với doanh nghiệp"></div>
             <span class="featured-card__title">Hội thảo hợp tác Trường Đại học Nghệ An với doanh nghiệp</span>
           </a>
         </div>
         <div class="col-12 col-sm-6 col-lg-4">
           <a class="photo-card featured-card" href="./anh.html?id=0630-07">
-            <div class="photo-card__media"><img class="img-fluid" src="./assets/img/su-kien/0630/07.jpg" alt="Múa lân tại điểm check-in tân sinh viên NAU"></div>
+            <div class="photo-card__media"><img class="img-fluid" draggable="false" src="./assets/img/su-kien/0630/07.jpg" alt="Múa lân tại điểm check-in tân sinh viên NAU"></div>
             <span class="featured-card__title">Múa lân tại điểm check-in tân sinh viên NAU</span>
           </a>
         </div>
         <div class="col-12 col-sm-6 col-lg-4">
           <a class="photo-card featured-card" href="./anh.html?id=0900-01">
-            <div class="photo-card__media"><img class="img-fluid" src="./assets/img/su-kien/0900/01.jpg" alt="Giải bóng chuyền nam, nữ sinh viên mở rộng năm 2026"></div>
+            <div class="photo-card__media"><img class="img-fluid" draggable="false" src="./assets/img/su-kien/0900/01.jpg" alt="Giải bóng chuyền nam, nữ sinh viên mở rộng năm 2026"></div>
             <span class="featured-card__title">Giải bóng chuyền nam, nữ sinh viên mở rộng năm 2026</span>
           </a>
         </div>
         <div class="col-12 col-sm-6 col-lg-4">
           <a class="photo-card featured-card" href="./anh.html?id=1530-02">
-            <div class="photo-card__media"><img class="img-fluid" src="./assets/img/su-kien/1530/02.jpg" alt="Refreshing Day: trò chơi vận động ngoài trời"></div>
+            <div class="photo-card__media"><img class="img-fluid" draggable="false" src="./assets/img/su-kien/1530/02.jpg" alt="Refreshing Day: trò chơi vận động ngoài trời"></div>
             <span class="featured-card__title">Refreshing Day: trò chơi vận động ngoài trời</span>
           </a>
         </div>
         <div class="col-12 col-sm-6 col-lg-4">
           <a class="photo-card featured-card" href="./anh.html?id=1900-02">
-            <div class="photo-card__media"><img class="img-fluid" src="./assets/img/su-kien/1900/02.jpg" alt="Biển tên Trường Đại học Nghệ An về đêm"></div>
+            <div class="photo-card__media"><img class="img-fluid" draggable="false" src="./assets/img/su-kien/1900/02.jpg" alt="Biển tên Trường Đại học Nghệ An về đêm"></div>
             <span class="featured-card__title">Biển tên Trường Đại học Nghệ An về đêm</span>
           </a>
         </div>
         <div class="col-12 col-sm-6 col-lg-4">
           <a class="photo-card featured-card" href="./anh.html?id=1900-04">
-            <div class="photo-card__media"><img class="img-fluid" src="./assets/img/su-kien/1900/04.jpg" alt="Đêm hội trăng rằm"></div>
+            <div class="photo-card__media"><img class="img-fluid" draggable="false" src="./assets/img/su-kien/1900/04.jpg" alt="Đêm hội trăng rằm"></div>
             <span class="featured-card__title">Đêm hội trăng rằm</span>
           </a>
         </div>
@@ -129,7 +153,6 @@
                   <span>TikTok</span>
                 </a>
               </div>
-              <a class="footer-feedback" href="mailto:vietlay20107@gmail.com?subject=G%C3%B3p%20%C3%BD%20NAU%20Timeline&amp;body=Xin%20ch%C3%A0o%2C%0A%0AG%C3%B3p%20%C3%BD%20c%E1%BB%A7a%20t%C3%B4i%3A%0A">Góp ý cho chúng tôi</a>
             </div>
           </section>
         </div>
