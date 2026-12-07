@@ -16,11 +16,26 @@
     <canvas id="site-particles-canvas" tabindex="-1"></canvas>
   </div>
   <header class="site-header">
-    <nav class="site-container site-nav" aria-label="Điều hướng chính">
-      <a class="brand" href="./index.html">
-        <img src="./assets/logo/nau-logo.png" alt="NAU">
-        <span class="brand-name">Trang chủ</span>
+    <nav class="site-container site-nav navbar navbar-expand-lg" aria-label="Điều hướng chính">
+      <a class="brand" href="./index.html" aria-label="Trang chủ NAU Timeline">
+        <img src="./assets/logo/nau-logo.png" alt="Logo NAU">
+        <span class="brand-name">Nghe An University</span>
       </a>
+      <div class="desktop-menu">
+        <a href="./index.html">Trang chủ</a>
+        <a href="./moc-thoi-gian.html">Mốc thời gian</a>
+        <a href="./nha-phat-trien.html">Giới thiệu</a>
+      </div>
+      <div class="mobile-menu">
+        <button class="mobile-menu-toggle" type="button" aria-expanded="false" aria-label="Mở menu" aria-controls="mobile-menu-panel">
+          <span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+        <div class="mobile-menu-panel" id="mobile-menu-panel">
+          <a href="./index.html">Trang chủ</a>
+          <a href="./moc-thoi-gian.html">Mốc thời gian</a>
+          <a href="./nha-phat-trien.html">Giới thiệu</a>
+        </div>
+      </div>
     </nav>
   </header>
   <main class="site-container page-main detail-main">

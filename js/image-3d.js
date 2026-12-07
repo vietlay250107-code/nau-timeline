@@ -81,6 +81,8 @@
   let glareOpacity = 0;
   let targetGlareOpacity = 0;
   let rotationLimit = MAX_TILT_DEG;
+  let activeMaximumTiltDegrees = MAX_TILT_DEG;
+  let activeLiftScale = LIFT_SCALE;
 
   function isReducedMotionPreferred() {
     return Boolean(reducedMotionPreference && reducedMotionPreference.matches);
@@ -111,6 +113,12 @@
   function isImageLargeEnoughForTilt(image, imageBounds) {
     return image.hasAttribute("data-tilt")
       || (imageBounds.width >= MINIMUM_IMAGE_SIZE && imageBounds.height >= MINIMUM_IMAGE_SIZE);
+  }
+
+  function readImageTiltValue(image, dataProperty, defaultValue) {
+    const configuredValue = Number(image.dataset[dataProperty]);
+    if (!Number.isFinite(configuredValue) || configuredValue <= 0) return defaultValue;
+    return configuredValue;
   }
 
   function findImageFromTarget(target) {
@@ -325,7 +333,7 @@
     const rotationRadians = rotationLimit * Math.PI / 180;
     targetRotationY = pointerNormalizedX * rotationRadians;
     targetRotationX = -pointerNormalizedY * rotationRadians;
-    targetScale = LIFT_SCALE;
+    targetScale = activeLiftScale;
     targetGlareOpacity = didReduceForPerformance ? 0 : GLARE_ALPHA;
     textureNeedsRedraw = true;
   }
@@ -910,6 +918,9 @@
     if (imageMesh) imageMesh.setEnabled(false);
     activeImage = image;
     activeImageSource = imageUrl;
+    activeMaximumTiltDegrees = readImageTiltValue(image, "tiltMaxDegrees", MAX_TILT_DEG);
+    activeLiftScale = readImageTiltValue(image, "tiltLiftScale", LIFT_SCALE);
+    rotationLimit = activeMaximumTiltDegrees;
     originalImageOpacity = image.style.opacity;
     pointerIsOverImage = true;
     hoverStartedAt = performance.now();
@@ -934,7 +945,7 @@
     scaleVelocity *= dampingFactor;
     imageMesh.rotation.x = clampFinite(imageMesh.rotation.x + rotationVelocityX * deltaSeconds, -rotationLimit * Math.PI / 180, rotationLimit * Math.PI / 180);
     imageMesh.rotation.y = clampFinite(imageMesh.rotation.y + rotationVelocityY * deltaSeconds, -rotationLimit * Math.PI / 180, rotationLimit * Math.PI / 180);
-    currentScale = clampFinite(currentScale + scaleVelocity * deltaSeconds, 1, LIFT_SCALE);
+    currentScale = clampFinite(currentScale + scaleVelocity * deltaSeconds, 1, activeLiftScale);
     imageMesh.scaling.x = imagePlaneWidth * currentScale;
     imageMesh.scaling.y = imagePlaneHeight * currentScale;
     const targetOpacity = pointerIsOverImage ? targetGlareOpacity : 0;
@@ -960,7 +971,7 @@
   function reduceTiltForPerformance() {
     if (didReduceForPerformance || !engine || engine.getFps() >= LOW_FPS_LIMIT) return;
     didReduceForPerformance = true;
-    rotationLimit = MAX_TILT_DEG / 2;
+    rotationLimit = activeMaximumTiltDegrees / 2;
     targetGlareOpacity = 0;
     textureNeedsRedraw = true;
   }
@@ -1053,6 +1064,9 @@
     textureNeedsRedraw = false;
     hoverStartedAt = 0;
     revealFramesRemaining = 0;
+    rotationLimit = MAX_TILT_DEG;
+    activeMaximumTiltDegrees = MAX_TILT_DEG;
+    activeLiftScale = LIFT_SCALE;
     if (imageMesh) {
       imageMesh.rotation.set(0, 0, 0);
       imageMesh.position.set(0, 0, 0);
@@ -1159,6 +1173,8 @@
     overlayWidth = 0;
     overlayHeight = 0;
     rotationLimit = MAX_TILT_DEG;
+    activeMaximumTiltDegrees = MAX_TILT_DEG;
+    activeLiftScale = LIFT_SCALE;
     didReduceForPerformance = false;
     isPointerDown = false;
     failedTextureUrls.clear();

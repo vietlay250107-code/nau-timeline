@@ -274,7 +274,7 @@ document.documentElement.classList.add("motion-enabled");
     const { image, time, width } = options;
     const rootStyle = getComputedStyle(document.documentElement);
     const layout = measureCardLayout(context, options);
-    const borderWidth = Math.max(4, Math.round(width * 0.02));
+    const borderWidth = options.borderWidth ?? Math.max(4, Math.round(width * 0.02));
     const imageWidth = width - borderWidth * 2;
     const contentScale = width / layout.width;
     const imageScale = imageWidth / layout.width;
@@ -340,7 +340,7 @@ document.documentElement.classList.add("motion-enabled");
       try {
         const options = await readCardOptions(photo);
         if (version !== revision) return;
-        renderTimelineCard(canvas.getContext("2d"), { ...options, width: 360 });
+        renderTimelineCard(canvas.getContext("2d"), { ...options, width: 360, borderWidth: 7 });
         canvas.setAttribute("aria-label", [options.name, options.time, options.note].filter(Boolean).join(" · "));
         canvas.hidden = false;
         displayStatus(status, "");
@@ -476,6 +476,13 @@ document.documentElement.classList.add("motion-enabled");
     };
 
     button.addEventListener("click", () => setOpen(!menu.classList.contains("is-open")));
+    menu.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !menu.classList.contains("is-open")) return;
+      event.preventDefault();
+      setOpen(false);
+      button.focus();
+    });
+
     panel.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", () => setOpen(false));
     });
@@ -515,7 +522,7 @@ document.documentElement.classList.add("motion-enabled");
   }
 
   function normalizeSearchText(value) {
-    return value.toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return value.toLocaleLowerCase("vi").replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   }
 
   function filterTimelineSearchItems(query) {
@@ -559,6 +566,8 @@ document.documentElement.classList.add("motion-enabled");
     image.loading = "lazy";
     image.decoding = "async";
     image.setAttribute("data-tilt", "");
+    image.dataset.tiltMaxDegrees = "24";
+    image.dataset.tiltLiftScale = "1.12";
     const title = document.createElement("span");
     title.className = "timeline-search-result__title";
     title.textContent = item.eventTitle;
@@ -660,7 +669,7 @@ document.documentElement.classList.add("motion-enabled");
 
   function refreshTimeline(photoSelect, searchInput, clearButton, searchResults, state, resetSearchPage = false) {
     searchResults.update(searchInput?.value || "", state.selectedTime, photoSelect.value, resetSearchPage);
-    clearButton.hidden = !searchInput?.value && !photoSelect.value;
+    clearButton.hidden = !searchInput?.value;
     if (!state.isInitializing && !state.isSelectingSearchResult) {
       document.dispatchEvent(new CustomEvent("timeline:imagechange", {
         detail: { time: state.selectedTime, eventTitle: photoSelect.value }
