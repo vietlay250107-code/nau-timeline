@@ -108,12 +108,17 @@
     preference.removeListener(listener);
   }
 
+  function isImageLargeEnoughForTilt(image, imageBounds) {
+    return image.hasAttribute("data-tilt")
+      || (imageBounds.width >= MINIMUM_IMAGE_SIZE && imageBounds.height >= MINIMUM_IMAGE_SIZE);
+  }
+
   function findImageFromTarget(target) {
     if (!(target instanceof Element) || document.body.classList.contains("page-leaving")) return null;
     const image = target.closest("img");
     if (!image || image.closest("#showcase-carousel") || !image.matches(IMAGE_SELECTOR) || !image.isConnected || image.closest('[aria-hidden="true"]')) return null;
     const imageBounds = image.getBoundingClientRect();
-    if (imageBounds.width < MINIMUM_IMAGE_SIZE || imageBounds.height < MINIMUM_IMAGE_SIZE) return null;
+    if (!isImageLargeEnoughForTilt(image, imageBounds)) return null;
     prepareImage(image);
     return image;
   }
@@ -301,7 +306,7 @@
     if (activeImage.closest("#showcase-carousel")) return false;
     if (activeImage.closest('[aria-hidden="true"]')) return false;
     const imageBounds = activeImage.getBoundingClientRect();
-    if (imageBounds.width < MINIMUM_IMAGE_SIZE || imageBounds.height < MINIMUM_IMAGE_SIZE) return false;
+    if (!isImageLargeEnoughForTilt(activeImage, imageBounds)) return false;
     if (!isPointInsideBounds(clientX, clientY, imageBounds)) return false;
     const pointerTarget = document.elementFromPoint(clientX, clientY);
     if (!(pointerTarget instanceof Element) || pointerTarget.closest("#showcase-carousel")) return false;
