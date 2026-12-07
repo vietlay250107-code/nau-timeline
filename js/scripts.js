@@ -6,7 +6,6 @@ import {
   animateImageReveal,
   animatePageEnter,
   animatePageLeave,
-  animateTimelineIndicator,
   animateToast,
   isReducedMotionPreferred,
   pressFeedback,
@@ -606,7 +605,7 @@ document.documentElement.classList.add("motion-enabled");
     paginationElement.hidden = totalPages <= 1;
     if (paginationElement.hidden) return;
     const previousButton = createTimelinePageButton("Trở về", currentPage - 1, "Trở về", false);
-    previousButton.disabled = currentPage === 1;
+    previousButton.hidden = currentPage === 1;
     paginationElement.append(previousButton);
     getTimelinePaginationItems(totalPages, currentPage).forEach((pageItem) => {
       if (pageItem === "ellipsis") {
@@ -622,7 +621,7 @@ document.documentElement.classList.add("motion-enabled");
       paginationElement.append(pageButton);
     });
     const nextButton = createTimelinePageButton("Trang tiếp", currentPage + 1, "Trang tiếp", false);
-    nextButton.disabled = currentPage === totalPages;
+    nextButton.hidden = currentPage === totalPages;
     paginationElement.append(nextButton);
   }
 
@@ -685,10 +684,6 @@ document.documentElement.classList.add("motion-enabled");
     searchResults.update(searchInput?.value || "", state.selectedTime, photoSelect.value);
     clearButton.hidden = !searchInput?.value && !photoSelect.value;
     fadeSelectedPhotos(visibleCards);
-    document.querySelectorAll(".timeline-rail [data-rail-time]").forEach((button) => {
-      const hasResults = visibleCards.some((card) => card.dataset.time === button.dataset.railTime);
-      button.disabled = !hasResults;
-    });
     if (!state.isInitializing && !state.isSelectingSearchResult) {
       document.dispatchEvent(new CustomEvent("timeline:imagechange", {
         detail: { time: state.selectedTime, eventTitle: photoSelect.value }
@@ -891,70 +886,6 @@ document.documentElement.classList.add("motion-enabled");
     setupPhotoArrowKeys(changePhoto);
     setupPhotoSwipes(image.closest(".detail-image-wrap"), changePhoto);
     displayPhoto();
-  }
-
-  function setRailPosition(buttons, selectedTime) {
-    const selectedMarker = buttons.find((button) => button.dataset.railTime === selectedTime);
-    buttons.forEach((button) => button.removeAttribute("aria-current"));
-    if (!selectedMarker) return;
-    selectedMarker.setAttribute("aria-current", "location");
-    animateTimelineIndicator(selectedMarker.parentElement.querySelector(".timeline-rail__indicator"), selectedMarker);
-  }
-
-  function observeTimelineGroups(groups, buttons) {
-    let observer;
-    const readingLine = () => document.querySelector(".site-header").offsetHeight + 20;
-    const update = () => {
-      const visible = groups.filter((group) => !group.hidden);
-      const current = visible.filter((group) => group.getBoundingClientRect().top <= readingLine() + 2).pop() || visible[0];
-      setRailPosition(buttons, current?.getAttribute("aria-labelledby").slice(5));
-    };
-    const connect = () => {
-      observer?.disconnect();
-      const line = readingLine();
-      const lowerMargin = Math.max(0, window.innerHeight - line - 2);
-      observer = new IntersectionObserver(update, { rootMargin: `-${line}px 0px -${lowerMargin}px 0px` });
-      groups.forEach((group) => observer.observe(group));
-      update();
-    };
-    connect();
-    window.addEventListener("resize", connect);
-    document.querySelector(".creator-panel").addEventListener("change", update);
-  }
-
-  function setupTimelineRail() {
-    const rail = document.querySelector(".timeline-rail");
-    if (!rail) return;
-    const buttons = Array.from(rail.querySelectorAll("[data-rail-time]"));
-    const groups = Array.from(document.querySelectorAll(".time-group"));
-    buttons.forEach((button) => {
-      button.addEventListener("click", () => {
-        const time = button.dataset.railTime;
-        const group = document.getElementById(`time-${time}`).closest(".time-group");
-        if (group.hidden || document.querySelector("#photo-select").value) {
-          document.querySelector(`[data-filter-time="${time}"]`).click();
-        }
-        const behavior = isReducedMotionPreferred() ? "auto" : "smooth";
-        group.scrollIntoView({ behavior, block: "start" });
-        setRailPosition(buttons, time);
-      });
-    });
-    observeTimelineGroups(groups, buttons);
-    const gallery = rail.closest(".timeline-gallery");
-    const footer = document.querySelector(".site-footer");
-    const updateRailVisibility = () => {
-      const bounds = gallery.getBoundingClientRect();
-      const headerBottom = document.querySelector(".site-header").getBoundingClientRect().bottom;
-      const footerTop = footer.getBoundingClientRect().top;
-      rail.toggleAttribute("data-in-timeline", bounds.top < window.innerHeight - rail.offsetHeight
-        && bounds.bottom > headerBottom && footerTop >= window.innerHeight);
-    };
-    const visibilityObserver = new IntersectionObserver(updateRailVisibility);
-    visibilityObserver.observe(gallery);
-    visibilityObserver.observe(footer);
-    window.addEventListener("scroll", updateRailVisibility, { passive: true });
-    window.addEventListener("resize", updateRailVisibility);
-    updateRailVisibility();
   }
 
   function createDailyRandom(seed) {
@@ -1372,7 +1303,6 @@ document.documentElement.classList.add("motion-enabled");
   setupFeatured();
   setupShowcase();
   setupLazyImages();
-  setupTimelineRail();
   setupContact();
   setupBackToTop();
   setupReveal();
