@@ -1151,6 +1151,42 @@ textarea.mockup-input {
   box-shadow: 0 0 0 2px var(--color-shadow-source);
 }
 
+.showcase-autoplay-toggle {
+  position: absolute;
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--color-text);
+  border-radius: 50%;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.showcase-autoplay-toggle[hidden] {
+  display: none;
+}
+
+.showcase-autoplay-icon {
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.showcase-autoplay-icon--play {
+  fill: currentColor;
+  stroke: none;
+}
+
 @media (max-width: 767.98px) {
   .showcase-carousel {
     aspect-ratio: 16 / 9;
@@ -1745,6 +1781,10 @@ html:has(.detail-main img[data-tilt-active]) > .image-3d canvas {
 @media (prefers-reduced-motion: reduce) {
   .showcase-track {
     transition: none;
+  }
+
+  .showcase-autoplay-toggle {
+    display: none;
   }
 
   .image-3d {

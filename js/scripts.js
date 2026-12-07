@@ -944,13 +944,19 @@ document.documentElement.classList.add("motion-enabled");
     const slides = Array.from(track?.children || []);
     const previousButton = carousel.querySelector(".showcase-arrow--prev");
     const nextButton = carousel.querySelector(".showcase-arrow--next");
-    if (!track || !slides.length || !previousButton || !nextButton) return null;
+    const autoplayButton = carousel.querySelector(".showcase-autoplay-toggle");
+    const pauseIcon = autoplayButton?.querySelector(".showcase-autoplay-icon--pause");
+    const playIcon = autoplayButton?.querySelector(".showcase-autoplay-icon--play");
+    if (!track || !slides.length || !previousButton || !nextButton || !autoplayButton || !pauseIcon || !playIcon) return null;
     return {
       carousel,
       track,
       slides,
       previousButton,
       nextButton,
+      autoplayButton,
+      pauseIcon,
+      playIcon,
       reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)"),
       currentSlide: 0,
       autoplayTimer: null,
@@ -959,6 +965,7 @@ document.documentElement.classList.add("motion-enabled");
       nextAutoplayDelay: AUTOPLAY_MS,
       activePointerId: null,
       focused: false,
+      userPaused: false,
       isVisible: false,
       isTransitioning: false,
       intersectionObserver: null
@@ -1010,6 +1017,7 @@ document.documentElement.classList.add("motion-enabled");
 
   function canShowcaseAutoplay(state) {
     return state.isVisible
+      && !state.userPaused
       && !state.isTransitioning
       && state.activePointerId === null
       && !state.focused
@@ -1111,6 +1119,32 @@ document.documentElement.classList.add("motion-enabled");
     setupShowcaseLinkDragging(state.carousel);
   }
 
+  function updateShowcaseAutoplayButton(state) {
+    const label = state.userPaused ? "Tiếp tục chuyển ảnh" : "Tạm dừng chuyển ảnh";
+    state.autoplayButton.setAttribute("aria-label", label);
+    state.autoplayButton.title = label;
+    state.pauseIcon.toggleAttribute("hidden", state.userPaused);
+    state.playIcon.toggleAttribute("hidden", !state.userPaused);
+  }
+
+  function toggleShowcaseAutoplay(state) {
+    state.userPaused = !state.userPaused;
+    updateShowcaseAutoplayButton(state);
+    if (state.userPaused) {
+      stopShowcaseAutoplay(state);
+      return;
+    }
+    startShowcaseAutoplay(state);
+  }
+
+  function setupShowcaseAutoplayControl(state) {
+    state.autoplayButton.addEventListener("pointerdown", (event) => event.stopPropagation());
+    state.autoplayButton.addEventListener("click", (event) => {
+      event.stopPropagation();
+      toggleShowcaseAutoplay(state);
+    });
+  }
+
   function setupShowcaseAutoplay(state) {
     state.carousel.addEventListener("pointerdown", (event) => {
       if (!event.isPrimary || event.button !== 0) return;
@@ -1124,12 +1158,15 @@ document.documentElement.classList.add("motion-enabled");
     };
     window.addEventListener("pointerup", handlePointerEnd);
     window.addEventListener("pointercancel", handlePointerEnd);
-    state.carousel.addEventListener("focusin", () => {
+    state.carousel.addEventListener("focusin", (event) => {
+      if (event.target instanceof Element && event.target.closest(".showcase-autoplay-toggle")) return;
       state.focused = true;
       stopShowcaseAutoplay(state);
     });
     state.carousel.addEventListener("focusout", (event) => {
-      state.focused = state.carousel.contains(event.relatedTarget);
+      const nextFocusTarget = event.relatedTarget;
+      state.focused = state.carousel.contains(nextFocusTarget)
+        && !(nextFocusTarget instanceof Element && nextFocusTarget.closest(".showcase-autoplay-toggle"));
       if (!state.focused) startShowcaseAutoplay(state);
     });
     document.addEventListener("visibilitychange", () => {
@@ -1137,6 +1174,7 @@ document.documentElement.classList.add("motion-enabled");
       else startShowcaseAutoplay(state);
     });
     state.reducedMotion.addEventListener("change", () => {
+      state.autoplayButton.hidden = state.reducedMotion.matches;
       if (state.reducedMotion.matches) {
         stopShowcaseAutoplay(state);
         finishShowcaseTransition(state);
@@ -1144,6 +1182,7 @@ document.documentElement.classList.add("motion-enabled");
       }
       startShowcaseAutoplay(state);
     });
+    state.autoplayButton.hidden = state.reducedMotion.matches;
     state.intersectionObserver = new IntersectionObserver((entries) => {
       const entry = entries.find((observedEntry) => observedEntry.target === state.carousel);
       if (!entry) return;
@@ -1162,6 +1201,7 @@ document.documentElement.classList.add("motion-enabled");
     setupShowcasePhotos(state);
     showShowcaseSlide(state, 0);
     setupShowcaseControls(state);
+    setupShowcaseAutoplayControl(state);
     setupShowcaseAutoplay(state);
   }
 
