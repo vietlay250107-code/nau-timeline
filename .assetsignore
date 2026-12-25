@@ -13,3 +13,10 @@
 !/anh.html
 !/nha-phat-trien.html
 !/404.html
+
+# Keep local logs, Office documents, slide decks, and reports out of deployment.
+debug.log
+*.docx
+*.pptx
+BAO*.md
+DANH*.md
