@@ -965,11 +965,36 @@ textarea.mockup-input {
 .showcase-title {
   margin: 12px 0 0;
   color: var(--showcase-ink);
-  font-size: clamp(0.625rem, 3.15vw, 2.1rem);
+  font-size: clamp(1.25rem, 3.15vw, 2.1rem);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.35;
   overflow-wrap: anywhere;
-  white-space: nowrap;
+}
+
+.showcase-controls:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 16px;
+}
+
+.showcase-controls .button[aria-disabled="true"] {
+  color: var(--color-disabled-text);
+  background: var(--nau-disabled);
+  cursor: not-allowed;
+}
+
+.showcase-motion-note {
+  flex: 1 1 240px;
+  margin: 0;
+  color: var(--nau-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.showcase-controls:not([hidden]) + .showcase-carousel {
+  margin-top: 12px;
 }
 
 .showcase-carousel {

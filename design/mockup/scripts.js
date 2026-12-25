@@ -21,13 +21,17 @@ if (timeSelect && photoSelect) {
 const detailImage = document.querySelector("#detail-image");
 
 if (detailImage) {
-  const counts = { "0630": 7, "0900": 3, "1200": 1, "1530": 2, "1900": 5 };
+  const validPhotoIds = new Set([
+    "0630-01", "0630-02", "0630-03", "0630-04", "0630-06", "0630-07",
+    "0900-01", "0900-02", "0900-03", "1200-01", "1530-01", "1530-02",
+    "1900-01", "1900-02", "1900-03", "1900-04", "1900-05", "1900-06"
+  ]);
   const requestedId = new URLSearchParams(window.location.search).get("id") || "0630-01";
   const parts = /^(\d{4})-(\d{2})$/.exec(requestedId);
   const folder = parts?.[1];
   const number = parts?.[2];
 
-  if (folder && number && Number(number) >= 1 && Number(number) <= counts[folder]) {
+  if (folder && number && validPhotoIds.has(requestedId)) {
     const time = `${folder.slice(0, 2)}:${folder.slice(2)}`;
     detailImage.src = `../../assets/img/su-kien/${folder}/${number}.jpg`;
     detailImage.alt = `[Alt ảnh ${time} số ${number} – placeholder]`;

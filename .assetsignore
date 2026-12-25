@@ -1,0 +1,15 @@
+# Paths are relative to assets.directory (the repository root).
+# Exclude every root entry, then allow only the approved public assets.
+/*
+
+# Reopen parent directories so their contents can be included.
+!/assets/
+!/css/
+!/js/
+
+# Keep the five public pages, including the custom 404 page.
+!/index.html
+!/moc-thoi-gian.html
+!/anh.html
+!/nha-phat-trien.html
+!/404.html

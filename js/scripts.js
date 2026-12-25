@@ -35,10 +35,6 @@ document.documentElement.classList.add("motion-enabled");
       title: "Lễ khai giảng lớp bồi dưỡng nhận thức về Đảng khóa VI năm 2026",
       intro: "Ảnh chụp lễ khai giảng lớp bồi dưỡng nhận thức về Đảng khóa VI năm 2026, ghi tên Đảng bộ Ủy ban nhân dân tỉnh Nghệ An, ngày 03 tháng 10 năm 2026 tại Nghệ An. Phông sân khấu có cờ Đảng, tượng bán thân đặt trang trọng cùng lẵng hoa, và hàng hoa trang trí phía trước. Một diễn giả đứng ở bục phát biểu bên phải; hội trường có rèm đỏ và băng rôn đỏ phía trên."
     },
-    "0630-05": {
-      title: "Talkshow Từ giảng đường đến hành trình khởi nghiệp",
-      intro: "Ảnh chụp talkshow “Từ giảng đường đến hành trình khởi nghiệp” ngày 15 tháng 9 năm 2026 tại Nghệ An. Chủ đề ghi trên phông là “Khơi nguồn ý tưởng – Đổi mới sáng tạo – Làm chủ AI, kiến tạo giá trị”. Phông sân khấu có tên các đơn vị liên quan gồm Ủy ban MTTQ Việt Nam tỉnh Nghệ An, Trung tâm Văn hóa và Thể thao thanh thiếu nhi, UBND tỉnh Nghệ An và Trường Đại học Nghệ An, cùng hình minh họa sinh viên tốt nghiệp, bóng đèn mang chữ AI và tên lửa. Một diễn giả đang phát biểu tại bục gỗ."
-    },
     "0630-06": {
       title: "Sinh viên mang hành lý qua đường",
       intro: "Ảnh chụp một nhóm người, trong đó có người đeo ba lô và người kéo vali, mang túi, đang băng qua đường có vạch kẻ cho người đi bộ. Phía sau là hàng cây xanh, một tòa nhà mái xanh và bầu trời trong. Ảnh có gắn logo NAU ở góc trên bên trái và dòng chữ “Great Student – Great University” ở góc trên bên phải. [Placeholder] Bổ sung bối cảnh và địa điểm chụp ảnh – chủ dự án cung cấp."
@@ -90,6 +86,10 @@ document.documentElement.classList.add("motion-enabled");
     "1900-05": {
       title: "Đêm nhạc hội chào tân sinh viên năm 2026",
       intro: "Đây là áp phích Đêm nhạc hội chào tân sinh viên năm 2026 của Trường Đại học Nghệ An, với thông điệp “Shine your way – Tỏa sáng • Cháy hết mình”. Áp phích ghi thời gian ngày 15/10/2026, địa điểm Quảng trường Cơ sở 1, cùng ngày và địa điểm với Hội chợ chào tân sinh viên. Hình minh họa là sân khấu ánh sáng trước tòa nhà của trường, phía dưới là đám đông khán giả giơ gậy phát sáng. Cuối áp phích có thông điệp “Thái độ đúng – Năng lực thật – Giá trị thực”, website nau.edu.vn và trang Facebook của trường."
+    },
+    "1900-06": {
+      title: "Talkshow Từ giảng đường đến hành trình khởi nghiệp",
+      intro: "Ảnh chụp talkshow “Từ giảng đường đến hành trình khởi nghiệp” diễn ra vào tối ngày 15 tháng 9 năm 2026 tại Nghệ An. Chủ đề ghi trên phông là “Khơi nguồn ý tưởng – Đổi mới sáng tạo – Làm chủ AI, kiến tạo giá trị”. Phông sân khấu có tên các đơn vị liên quan gồm Ủy ban MTTQ Việt Nam tỉnh Nghệ An, Trung tâm Văn hóa và Thể thao thanh thiếu nhi, UBND tỉnh Nghệ An và Trường Đại học Nghệ An, cùng hình minh họa sinh viên tốt nghiệp, bóng đèn mang chữ AI và tên lửa. Một diễn giả đang phát biểu tại bục gỗ."
     }
   });
 
@@ -98,7 +98,6 @@ document.documentElement.classList.add("motion-enabled");
     "0630-02": [1254, 1254],
     "0630-03": [2048, 1365],
     "0630-04": [2048, 1365],
-    "0630-05": [2048, 1365],
     "0630-06": [2048, 1536],
     "0630-07": [2048, 1365],
     "0900-01": [1254, 1254],
@@ -111,7 +110,12 @@ document.documentElement.classList.add("motion-enabled");
     "1900-02": [2048, 1536],
     "1900-03": [1672, 941],
     "1900-04": [2048, 1365],
-    "1900-05": [1254, 1254]
+    "1900-05": [1254, 1254],
+    "1900-06": [2048, 1365]
+  });
+
+  const legacyPhotoIds = Object.freeze({
+    "0630-05": "1900-06"
   });
 
   const contactData = Object.freeze({
@@ -393,14 +397,16 @@ document.documentElement.classList.add("motion-enabled");
     animateToast(status, true);
   }
 
-  async function copyShareLink(form) {
+  async function copyShareLink(form, isCurrent) {
     const input = form.querySelector("#share-link");
     const status = form.querySelector("#share-status");
     try {
       if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") throw new Error();
       await navigator.clipboard.writeText(input.value);
+      if (!isCurrent()) return;
       status.textContent = "Đã sao chép liên kết.";
     } catch {
+      if (!isCurrent()) return;
       input.focus();
       input.select();
       status.textContent = "Không thể tự sao chép. Hãy chọn và sao chép đường liên kết.";
@@ -411,16 +417,33 @@ document.documentElement.classList.add("motion-enabled");
 
   function setupCardShare(form, requiredPhoto) {
     const fallback = form.querySelector("#share-fallback");
-    form.querySelector("#copy-share-link").addEventListener("click", () => copyShareLink(form));
+    const input = form.querySelector("#share-link");
+    const status = form.querySelector("#share-status");
+    let revision = 0;
+    const resetShare = () => {
+      revision += 1;
+      fallback.hidden = true;
+      input.value = "";
+      displayStatus(status, "");
+    };
+    form.querySelector("#photo-select").addEventListener("change", resetShare);
+    form.querySelector("#copy-share-link").addEventListener("click", () => {
+      if (fallback.hidden || !input.value) return;
+      const version = revision;
+      copyShareLink(form, () => version === revision && !fallback.hidden);
+    });
     form.querySelector("#share-image").addEventListener("click", async () => {
       const photo = requiredPhoto();
       if (!photo) return;
+      resetShare();
+      const version = revision;
       const href = new URL(detailHref(`${photo.folder}-${photo.number}`), location.href).href;
       if (typeof navigator.share === "function" && matchMedia("(max-width: 767px)").matches) {
         try {
           await navigator.share({ title: "NAU Timeline", url: href });
           return;
         } catch {
+          if (version !== revision) return;
           showShareFallback(form, href, "Chia sẻ không hoàn tất. Bạn có thể sao chép liên kết bên dưới.");
           return;
         }
@@ -457,7 +480,11 @@ document.documentElement.classList.add("motion-enabled");
       image.decoding = "async";
       const setLoaded = () => animateImageReveal(image);
       image.addEventListener("load", setLoaded, { once: true });
-      if (image.complete && image.naturalWidth) setLoaded();
+      image.addEventListener("error", () => image.classList.add("loaded"), { once: true });
+      if (image.complete) {
+        if (image.naturalWidth) setLoaded();
+        else image.classList.add("loaded");
+      }
     });
   }
 
@@ -522,7 +549,7 @@ document.documentElement.classList.add("motion-enabled");
   }
 
   function normalizeSearchText(value) {
-    return value.toLocaleLowerCase("vi").replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return value.trim().replace(/\s+/g, " ").toLocaleLowerCase("vi").replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   }
 
   function filterTimelineSearchItems(query) {
@@ -832,7 +859,8 @@ document.documentElement.classList.add("motion-enabled");
     setupDetailBackLink();
     const previous = document.querySelector("#previous-photo");
     const next = document.querySelector("#next-photo");
-    const initialId = new URLSearchParams(location.search).get("id");
+    const requestedId = new URLSearchParams(location.search).get("id");
+    const initialId = Object.hasOwn(legacyPhotoIds, requestedId) ? legacyPhotoIds[requestedId] : requestedId;
     let position = photoIdsInTimeOrder.indexOf(initialId);
     if (position < 0) {
       document.querySelector("#detail-title").textContent = "Không tìm thấy ảnh.";
@@ -921,20 +949,29 @@ document.documentElement.classList.add("motion-enabled");
     const slides = Array.from(track?.children || []);
     const previousButton = carousel.querySelector(".showcase-arrow--prev");
     const nextButton = carousel.querySelector(".showcase-arrow--next");
-    if (!track || !slides.length || !previousButton || !nextButton) return null;
+    const controls = document.querySelector("#showcase-controls");
+    const rotationButton = document.querySelector("#showcase-rotation");
+    const motionNote = document.querySelector("#showcase-motion-note");
+    if (!track || !slides.length || !previousButton || !nextButton || !controls || !rotationButton || !motionNote) return null;
     return {
       carousel,
       track,
       slides,
       previousButton,
       nextButton,
+      controls,
+      rotationButton,
+      motionNote,
       reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)"),
       currentSlide: 0,
       autoplayTimer: null,
       transitionTimer: null,
+      wrapSlide: null,
       transitionDuration: 0,
       nextAutoplayDelay: AUTOPLAY_MS,
       activePointerId: null,
+      userPaused: false,
+      hovered: carousel.matches(":hover"),
       focused: false,
       isVisible: false,
       isTransitioning: false,
@@ -959,9 +996,9 @@ document.documentElement.classList.add("motion-enabled");
       image.draggable = false;
     });
   }
-  function showShowcaseSlide(state, index) {
+  function showShowcaseSlide(state, index, trackIndex) {
     state.currentSlide = (index + state.slides.length) % state.slides.length;
-    state.track.style.transform = `translateX(-${state.currentSlide * 100}%)`;
+    state.track.style.transform = `translateX(${-(trackIndex ?? state.currentSlide) * 100}%)`;
     state.slides.forEach((slide, slideIndex) => {
       const isCurrentSlide = slideIndex === state.currentSlide;
       const link = slide.querySelector("a");
@@ -985,8 +1022,20 @@ document.documentElement.classList.add("motion-enabled");
     state.autoplayTimer = null;
   }
 
+  function updateShowcaseRotationControl(state) {
+    const reducedMotion = state.reducedMotion.matches;
+    state.rotationButton.textContent = state.userPaused || reducedMotion ? "Phát tự chuyển ảnh" : "Dừng tự chuyển ảnh";
+    state.rotationButton.setAttribute("aria-disabled", String(reducedMotion));
+    state.motionNote.hidden = !reducedMotion;
+    if (reducedMotion) state.rotationButton.setAttribute("aria-describedby", state.motionNote.id);
+    else state.rotationButton.removeAttribute("aria-describedby");
+    state.controls.hidden = false;
+  }
+
   function canShowcaseAutoplay(state) {
     return state.isVisible
+      && !state.userPaused
+      && !state.hovered
       && !state.isTransitioning
       && state.activePointerId === null
       && !state.focused
@@ -1008,6 +1057,14 @@ document.documentElement.classList.add("motion-enabled");
     window.clearTimeout(state.transitionTimer);
     state.transitionTimer = null;
     state.isTransitioning = false;
+    if (state.wrapSlide) {
+      state.track.style.transition = "none";
+      state.wrapSlide.style.removeProperty("transform");
+      state.wrapSlide = null;
+      showShowcaseSlide(state, state.currentSlide);
+      void state.track.offsetWidth;
+      state.track.style.removeProperty("transition");
+    }
     startShowcaseAutoplay(state, state.nextAutoplayDelay);
   }
 
@@ -1020,7 +1077,12 @@ document.documentElement.classList.add("motion-enabled");
     state.transitionDuration = readShowcaseTransitionDuration(state.track);
     state.nextAutoplayDelay = Math.max(0, AUTOPLAY_MS - state.transitionDuration);
     state.isTransitioning = state.transitionDuration > 0;
-    showShowcaseSlide(state, state.currentSlide + step);
+    const nextSlide = state.currentSlide + step;
+    if (state.isTransitioning && (nextSlide < 0 || nextSlide >= state.slides.length)) {
+      state.wrapSlide = state.slides[(nextSlide + state.slides.length) % state.slides.length];
+      state.wrapSlide.style.transform = `translateX(${(nextSlide < 0 ? -1 : 1) * state.slides.length * 100}%)`;
+    }
+    showShowcaseSlide(state, nextSlide, state.wrapSlide ? nextSlide : undefined);
     if (!state.isTransitioning) {
       startShowcaseAutoplay(state, state.nextAutoplayDelay);
       return;
@@ -1089,6 +1151,25 @@ document.documentElement.classList.add("motion-enabled");
   }
 
   function setupShowcaseAutoplay(state) {
+    if (state.reducedMotion.matches) state.userPaused = true;
+    updateShowcaseRotationControl(state);
+    state.rotationButton.addEventListener("click", () => {
+      if (state.reducedMotion.matches) return;
+      state.userPaused = !state.userPaused;
+      updateShowcaseRotationControl(state);
+      if (state.userPaused) stopShowcaseAutoplay(state);
+      else startShowcaseAutoplay(state);
+    });
+    state.carousel.addEventListener("pointerenter", (event) => {
+      if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
+      state.hovered = true;
+      stopShowcaseAutoplay(state);
+    });
+    state.carousel.addEventListener("pointerleave", (event) => {
+      if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
+      state.hovered = false;
+      startShowcaseAutoplay(state);
+    });
     state.carousel.addEventListener("pointerdown", (event) => {
       if (!event.isPrimary || event.button !== 0) return;
       state.activePointerId = event.pointerId;
@@ -1115,11 +1196,11 @@ document.documentElement.classList.add("motion-enabled");
     });
     state.reducedMotion.addEventListener("change", () => {
       if (state.reducedMotion.matches) {
+        state.userPaused = true;
         stopShowcaseAutoplay(state);
         finishShowcaseTransition(state);
-        return;
       }
-      startShowcaseAutoplay(state);
+      updateShowcaseRotationControl(state);
     });
     state.intersectionObserver = new IntersectionObserver((entries) => {
       const entry = entries.find((observedEntry) => observedEntry.target === state.carousel);
